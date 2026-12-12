@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { email, phoneDisplay, phoneHref, profiles } from '../content'
+import { useStudio } from '../studio'
 import { ExternalLink } from './ExternalLink'
 
 export function Contact() {
+  const studio = useStudio()
   const [status, setStatus] = useState('')
+  const [name, setName] = useState('')
+  const [topic, setTopic] = useState('AI engineering')
+  const [message, setMessage] = useState('')
   const timer = useRef<number | null>(null)
 
   useEffect(() => {
@@ -16,6 +21,7 @@ export function Contact() {
     try {
       await navigator.clipboard.writeText(email)
       setStatus('Email copied')
+      studio.toast('Email copied')
     } catch {
       setStatus('Use the email link above to contact Sai.')
     }
@@ -53,9 +59,47 @@ export function Contact() {
                 {status}
               </span>
             </div>
-            <a className="phone" href={phoneHref}>
-              {phoneDisplay}
-            </a>
+            <div className="contact-line">
+              <a className="phone" href={phoneHref}>
+                {phoneDisplay}
+              </a>
+              <button
+                type="button"
+                className="copy"
+                aria-label="Copy phone number"
+                onClick={() => {
+                  navigator.clipboard.writeText(phoneDisplay).then(
+                    () => studio.toast('Phone copied'),
+                    () => studio.toast('Use the phone link to call.'),
+                  )
+                }}
+              >
+                <span aria-hidden="true">⧉</span>
+              </button>
+            </div>
+            <form
+              className="composer"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const subject = encodeURIComponent(`[Portfolio] ${topic} — ${name || 'Hello'}`)
+                const body = encodeURIComponent(`${message}\n\n— ${name || 'Visitor'}`)
+                window.location.href = `mailto:${email}?subject=${subject}&body=${body}`
+              }}
+            >
+              <p className="eyebrow">QUICK NOTE</p>
+              <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" aria-label="Your name" />
+              <label>
+                Topic
+                <select value={topic} onChange={(event) => setTopic(event.target.value)}>
+                  <option>AI engineering</option>
+                  <option>Data science</option>
+                  <option>Analytics</option>
+                  <option>Research</option>
+                </select>
+              </label>
+              <textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="What should we build?" aria-label="Message" rows={4} required />
+              <button className="button lime magnetic" type="submit">Open email draft</button>
+            </form>
             <div className="contact-links">
               <ExternalLink href={profiles.linkedin}>LinkedIn ↗</ExternalLink>
               <ExternalLink href={profiles.github}>GitHub ↗</ExternalLink>

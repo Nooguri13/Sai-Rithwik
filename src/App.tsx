@@ -1,30 +1,45 @@
 import { About } from './components/About'
+import { Chrome } from './components/Chrome'
 import { Contact, Footer } from './components/Contact'
 import { Experience } from './components/Experience'
 import { Header } from './components/Header'
 import { DisciplineStrip, Hero } from './components/Hero'
+import { AskButton, AssistantDrawer, CaseModal, CommandPalette, ResumeModal, TerminalModal, Toasts } from './components/Overlays'
+import { Publications } from './components/Publications'
 import { Skills } from './components/Skills'
 import { Impact, Work } from './components/Work'
 import { MotionProvider } from './motion'
+import { StudioProvider } from './studio'
 
 export function App() {
   return (
     <MotionProvider>
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
-      <Header />
-      <main id="main">
-        <Hero />
-        <DisciplineStrip />
-        <Work />
-        <Impact />
-        <Experience />
-        <About />
-        <Skills />
-        <Contact />
-      </main>
-      <Footer />
+      <StudioProvider>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <Chrome />
+        <Header />
+        <main id="main">
+          <Hero />
+          <DisciplineStrip />
+          <Work />
+          <Publications />
+          <Impact />
+          <Experience />
+          <About />
+          <Skills />
+          <Contact />
+        </main>
+        <Footer />
+        <CommandPalette />
+        <AssistantDrawer />
+        <TerminalModal />
+        <ResumeModal />
+        <CaseModal />
+        <Toasts />
+        <AskButton />
+      </StudioProvider>
     </MotionProvider>
   )
 }

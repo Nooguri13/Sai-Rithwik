@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useStudio } from '../studio'
 
 const links = [
   { href: '#work', id: 'work', label: 'Work' },
@@ -8,6 +9,7 @@ const links = [
 ]
 
 export function Header() {
+  const studio = useStudio()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('home')
   const menuRef = useRef<HTMLButtonElement>(null)
@@ -68,6 +70,17 @@ export function Header() {
           </a>
         ))}
       </nav>
+      <div className="nav-tools">
+        <button type="button" className="icon-btn" onClick={() => studio.setPalette(true)} aria-label="Open command palette">
+          ⌘K
+        </button>
+        <button type="button" className="icon-btn" onClick={() => studio.setTerminal(true)} aria-label="Open terminal">
+          &gt;_
+        </button>
+        <button type="button" className="icon-btn" onClick={() => studio.setResume(true)}>
+          Resume
+        </button>
+      </div>
       <a className="nav-contact" href="#contact">
         Let&apos;s talk <span aria-hidden="true">↗</span>
       </a>

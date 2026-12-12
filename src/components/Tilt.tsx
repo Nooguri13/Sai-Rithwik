@@ -26,6 +26,10 @@ export function Tilt({ className, children, maxX = 6, maxY = 8 }: TiltProps) {
     const y = (event.clientY - rect.top) / rect.height - 0.5
     element.style.setProperty('--rx', `${(-y * maxX).toFixed(2)}deg`)
     element.style.setProperty('--ry', `${(x * maxY).toFixed(2)}deg`)
+    element.style.setProperty('--sx', `${((event.clientX - rect.left) / rect.width) * 100}%`)
+    element.style.setProperty('--sy', `${((event.clientY - rect.top) / rect.height) * 100}%`)
+    element.style.setProperty('--mx', `${(x * 8).toFixed(1)}px`)
+    element.style.setProperty('--my', `${(y * 6).toFixed(1)}px`)
   }
 
   function reset() {

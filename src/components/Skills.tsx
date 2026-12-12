@@ -1,5 +1,7 @@
-import { credentialGroups, featuredCredentials, profiles, skillGroups } from '../content'
+import { useMemo, useState } from 'react'
+import { flatCredentials, profiles, skillGroups } from '../content'
 import { ExternalLink } from './ExternalLink'
+import { SkillSphere } from './SkillSphere'
 
 function CredentialCard({
   issuer,
@@ -27,6 +29,18 @@ function CredentialCard({
 }
 
 export function Skills() {
+  const [tab, setTab] = useState(0)
+  const [certQuery, setCertQuery] = useState('')
+  const [issuer, setIssuer] = useState('All')
+  const issuers = useMemo(() => ['All', ...new Set(flatCredentials().map((item) => item.issuer))], [])
+  const certs = flatCredentials().filter((item) => {
+    const issuerOk = issuer === 'All' || item.issuer === issuer
+    const needle = certQuery.trim().toLowerCase()
+    const blob = `${item.title} ${item.issuer} ${item.group} ${item.when}`.toLowerCase()
+    return issuerOk && (!needle || blob.includes(needle))
+  })
+  const active = skillGroups[tab] ?? skillGroups[0]
+
   return (
     <section className="section skills" id="skills">
       <div className="section-heading">
@@ -37,15 +51,19 @@ export function Skills() {
           <span>to real-world systems.</span>
         </h2>
       </div>
-      <div className="skill-grid">
-        {skillGroups.map((group) => (
-          <div className="rise" key={group.number}>
-            <span className="skill-number">{group.number}</span>
-            <h3>{group.title}</h3>
-            <p>{group.body}</p>
-          </div>
+      <SkillSphere />
+      <div className="skill-tabs" role="tablist" aria-label="Skill groups">
+        {skillGroups.map((group, index) => (
+          <button key={group.number} type="button" role="tab" aria-selected={tab === index} onClick={() => setTab(index)}>
+            {group.title}
+          </button>
         ))}
       </div>
+      <article className="skill-panel" role="tabpanel">
+        <span className="skill-number">{active.number}</span>
+        <h3>{active.title}</h3>
+        <p>{active.body}</p>
+      </article>
       <div className="certification-section" id="certifications">
         <div className="cert-heading">
           <div>
@@ -56,23 +74,22 @@ export function Skills() {
             LinkedIn credentials ↗
           </ExternalLink>
         </div>
-        <div className="featured-credentials">
-          {featuredCredentials.map((item) => (
-            <CredentialCard key={item.title} {...item} />
+        <div className="work-tools">
+          <input value={certQuery} onChange={(event) => setCertQuery(event.target.value)} placeholder="Search credentials" aria-label="Search credentials" />
+          <div className="pills" role="group" aria-label="Credential issuers">
+            {issuers.map((name) => (
+              <button key={name} type="button" aria-pressed={issuer === name} onClick={() => setIssuer(name)}>
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="cert-count">{certs.length} shown</p>
+        <div className="credential-grid">
+          {certs.map((item) => (
+            <CredentialCard key={`${item.issuer}-${item.title}`} {...item} />
           ))}
         </div>
-        {credentialGroups.map((group) => (
-          <details className="credentials" key={group.id}>
-            <summary>
-              {group.label} <span className="plus">+</span>
-            </summary>
-            <div className="credential-grid">
-              {group.items.map((item) => (
-                <CredentialCard key={item.title} {...item} />
-              ))}
-            </div>
-          </details>
-        ))}
       </div>
     </section>
   )

@@ -1,16 +1,38 @@
-import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { specialties } from '../content'
 import { useMotion } from '../motion'
+import { sceneModes, useStudio } from '../studio'
 
 const Globe = lazy(() => import('./Globe').then((module) => ({ default: module.Globe })))
 
+function Clock() {
+  const [label, setLabel] = useState('Jacksonville')
+  useEffect(() => {
+    const format = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      hour: 'numeric',
+      minute: '2-digit',
+    })
+    const tick = () => setLabel(format.format(new Date()))
+    tick()
+    const id = window.setInterval(tick, 1000)
+    return () => window.clearInterval(id)
+  }, [])
+  return <span className="clock">{label} ET · Jacksonville</span>
+}
+
 export function Hero() {
   const { paused, toggle } = useMotion()
+  const studio = useStudio()
   const [face, setFace] = useState<'avatar' | 'photo'>('avatar')
+  const [dragging, setDragging] = useState(false)
   const sceneRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const pointer = useRef({ x: 0, y: 0 })
   const scroll = useRef(0)
+  const orbit = useRef({ x: 0, y: 0 })
+  const pulse = useRef(0)
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null)
 
   useEffect(() => {
     const scene = sceneRef.current
@@ -34,20 +56,47 @@ export function Hero() {
     stageRef.current?.style.setProperty('--portrait-ry', '0deg')
   }, [paused])
 
-  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (paused || event.pointerType === 'touch') return
+    const target = event.target as HTMLElement
+    if (target.closest('button, a, input, label')) return
+    drag.current = { x: event.clientX, y: event.clientY, moved: false }
+    setDragging(true)
+  }
+
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    if (drag.current && !paused) {
+      const dx = event.clientX - drag.current.x
+      const dy = event.clientY - drag.current.y
+      if (Math.hypot(dx, dy) > 5) drag.current.moved = true
+      orbit.current.y += dx * 0.008
+      orbit.current.x += dy * 0.006
+      drag.current.x = event.clientX
+      drag.current.y = event.clientY
+      return
+    }
     if (paused || event.pointerType === 'touch') return
     const rect = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width - 0.5
     const y = (event.clientY - rect.top) / rect.height - 0.5
     pointer.current = { x: x * 2, y: y * 2 }
-    stageRef.current?.style.setProperty('--portrait-rx', `${(-y * 12).toFixed(2)}deg`)
-    stageRef.current?.style.setProperty('--portrait-ry', `${(x * 16).toFixed(2)}deg`)
+    stageRef.current?.style.setProperty('--portrait-rx', `${(-y * 10).toFixed(2)}deg`)
+    stageRef.current?.style.setProperty('--portrait-ry', `${(x * 14).toFixed(2)}deg`)
+  }
+
+  function endDrag() {
+    if (drag.current && !drag.current.moved && !paused) pulse.current = 1
+    drag.current = null
+    setDragging(false)
   }
 
   function onPointerLeave() {
-    pointer.current = { x: 0, y: 0 }
-    stageRef.current?.style.setProperty('--portrait-rx', '0deg')
-    stageRef.current?.style.setProperty('--portrait-ry', '0deg')
+    if (!drag.current) {
+      pointer.current = { x: 0, y: 0 }
+      stageRef.current?.style.setProperty('--portrait-rx', '0deg')
+      stageRef.current?.style.setProperty('--portrait-ry', '0deg')
+    }
+    endDrag()
   }
 
   return (
@@ -56,6 +105,7 @@ export function Hero() {
         <span className="eyebrow">SAI RITHWIK NOOGURI</span>
         <span className="availability">
           <i /> Open to opportunities
+          <Clock />
         </span>
       </div>
       <div className="hero-grid">
@@ -72,9 +122,12 @@ export function Hero() {
             And ambitious ideas into things that work.
           </p>
           <div className="hero-actions">
-            <a className="button lime" href="#work">
+            <a className="button lime magnetic" href="#work">
               Explore my work <span aria-hidden="true">↘</span>
             </a>
+            <button type="button" className="text-link" onClick={() => studio.setResume(true)}>
+              Resume
+            </button>
             <a className="text-link" href="#contact">
               Let&apos;s build together <span aria-hidden="true">↗</span>
             </a>
@@ -83,57 +136,106 @@ export function Hero() {
         <div
           className="scene"
           ref={sceneRef}
+          onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
           onPointerLeave={onPointerLeave}
         >
           <p className="sr-only">
             Interactive portrait of Sai surrounded by a rotating data network. Pause motion if you prefer a still scene.
           </p>
           <Suspense fallback={null}>
-            <Globe paused={paused} pointer={pointer} scroll={scroll} />
+            <Globe
+              paused={paused}
+              pointer={pointer}
+              scroll={scroll}
+              orbit={orbit}
+              pulse={pulse}
+              sceneMode={studio.mode}
+              speed={studio.speed}
+              density={studio.density}
+              dragging={dragging}
+            />
           </Suspense>
+          <div className="mode-hud" onPointerDown={(event) => event.stopPropagation()}>
+            <div className="mode-pills" role="group" aria-label="3D scene mode">
+              {sceneModes.map((item) => (
+                <button key={item.id} type="button" aria-pressed={studio.mode === item.id} onClick={() => studio.setMode(item.id)}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <label>
+              Speed
+              <input
+                type="range"
+                min="0.4"
+                max="1.8"
+                step="0.1"
+                value={studio.speed}
+                disabled={paused}
+                aria-label="Particle speed"
+                onChange={(event) => studio.setSpeed(Number(event.target.value))}
+              />
+            </label>
+            <label>
+              Density
+              <input
+                type="range"
+                min="0.55"
+                max="1.35"
+                step="0.1"
+                value={studio.density}
+                disabled={paused}
+                aria-label="Particle density"
+                onChange={(event) => studio.setDensity(Number(event.target.value))}
+              />
+            </label>
+          </div>
           <div className="portrait-stage" ref={stageRef}>
             <div className="portrait-halo" />
-            <div className={`portrait-card ${face === 'photo' ? 'is-photo' : 'is-avatar'}`}>
-              {face === 'avatar' ? (
-                <picture>
-                  <source srcSet="/sai-3d-avatar.webp" type="image/webp" />
+            <div className="portrait-column">
+              <div className={`portrait-card ${face === 'photo' ? 'is-photo' : 'is-avatar'}`}>
+                {face === 'avatar' ? (
+                  <picture>
+                    <source srcSet="/sai-3d-avatar.webp" type="image/webp" />
+                    <img
+                      className="hero-portrait"
+                      src="/sai-3d-avatar.png"
+                      alt="3D portrait of Sai Rithwik Nooguri"
+                      width={1000}
+                      height={974}
+                      fetchPriority="high"
+                    />
+                  </picture>
+                ) : (
                   <img
-                    className="hero-portrait"
-                    src="/sai-3d-avatar.jpg"
-                    alt="3D portrait of Sai Rithwik Nooguri"
-                    width={1000}
-                    height={1000}
-                    fetchPriority="high"
+                    className="hero-portrait is-photo"
+                    src="/sai-portrait.jpg"
+                    alt="Sai Rithwik Nooguri in a navy blazer"
+                    width={800}
+                    height={800}
                   />
-                </picture>
-              ) : (
-                <img
-                  className="hero-portrait"
-                  src="/sai-portrait.jpg"
-                  alt="Sai Rithwik Nooguri in a navy blazer"
-                  width={800}
-                  height={800}
-                />
-              )}
-              <span className="portrait-badge">{face === 'avatar' ? '3D AVATAR' : 'PORTRAIT'}</span>
+                )}
+                <span className="portrait-badge">{face === 'avatar' ? '3D AVATAR' : 'PORTRAIT'}</span>
+              </div>
+              <p className="portrait-name">
+                SAI RITHWIK <span>HUMAN BEHIND THE AI</span>
+              </p>
+              <div className="face-toggle" role="group" aria-label="Hero portrait">
+                <button type="button" aria-pressed={face === 'avatar'} onClick={() => setFace('avatar')}>
+                  3D avatar
+                </button>
+                <button type="button" aria-pressed={face === 'photo'} onClick={() => setFace('photo')}>
+                  Photo
+                </button>
+              </div>
             </div>
             <div className="float-label label-ai">
               <span aria-hidden="true">✳</span> AI ENGINEER
             </div>
             <div className="float-label label-data">
               <span aria-hidden="true">↗</span> DATA → IMPACT
-            </div>
-            <p className="portrait-name">
-              SAI RITHWIK <span>HUMAN BEHIND THE AI</span>
-            </p>
-            <div className="face-toggle" role="group" aria-label="Hero portrait">
-              <button type="button" aria-pressed={face === 'avatar'} onClick={() => setFace('avatar')}>
-                3D avatar
-              </button>
-              <button type="button" aria-pressed={face === 'photo'} onClick={() => setFace('photo')}>
-                Photo
-              </button>
             </div>
           </div>
           <div className="scene-hud scene-hud-top">

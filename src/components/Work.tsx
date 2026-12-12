@@ -1,5 +1,8 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Project } from '../content'
-import { impact, projects, repositories } from '../content'
+import { categoryOf, credentialCount, impact, projectStack, projects, repositories, workCategories, type WorkCategory } from '../content'
+import { useMotion } from '../motion'
+import { useStudio } from '../studio'
 import { ExternalLink } from './ExternalLink'
 import { Tilt } from './Tilt'
 
@@ -163,6 +166,29 @@ function Visual({ project }: { project: Project }) {
 }
 
 export function Work() {
+  const studio = useStudio()
+  const [category, setCategory] = useState<WorkCategory>('All')
+  const [query, setQuery] = useState('')
+  const visible = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    return projects.filter((project) => {
+      const categoryOk = category === 'All' || categoryOf(project.id) === category
+      const blob = `${project.title} ${project.summary} ${project.kicker} ${projectStack[project.id] ?? ''}`.toLowerCase()
+      const queryOk = !needle || blob.includes(needle)
+      const skill = studio.skill
+      const skillOk = !skill || skill === 'Three.js' || blob.includes(skill.toLowerCase())
+      return categoryOk && queryOk && skillOk
+    })
+  }, [category, query, studio.skill])
+  const visibleRepos = repositories.filter((repo) => {
+    const categoryOk = category === 'All' || categoryOf(repo.name) === category
+    const blob = `${repo.name} ${repo.blurb} ${repo.tags.join(' ')}`.toLowerCase()
+    const needle = query.trim().toLowerCase()
+    const skill = studio.skill
+    const skillOk = !skill || skill === 'Three.js' || blob.includes(skill.toLowerCase())
+    return categoryOk && (!needle || blob.includes(needle)) && skillOk
+  })
+
   return (
     <section className="section work" id="work">
       <div className="section-heading">
@@ -174,8 +200,23 @@ export function Work() {
         </h2>
         <p>From housing affordability to adaptive fraud detection · work that connects technical depth with a practical problem.</p>
       </div>
+      <div className="work-tools">
+        <div className="pills" role="group" aria-label="Project categories">
+          {workCategories.map((item) => (
+            <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>
+              {item}
+            </button>
+          ))}
+        </div>
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search projects" aria-label="Search projects" />
+        {studio.skill && (
+          <button type="button" className="text-link" onClick={() => studio.setSkill(null)}>
+            Clear {studio.skill}
+          </button>
+        )}
+      </div>
       <div className="project-grid">
-        {projects.map((project) => (
+        {visible.map((project) => (
           <article className="project rise" key={project.id}>
             <Tilt className="tilt-frame">
               <Visual project={project} />
@@ -187,6 +228,9 @@ export function Work() {
               </div>
               <Title text={project.title} />
               <p>{project.summary}</p>
+              <button type="button" className="project-link" onClick={() => studio.setProjectId(project.id)}>
+                Open case study <span aria-hidden="true">↗</span>
+              </button>
               {project.blocks && (
                 <details>
                   <summary>
@@ -219,7 +263,7 @@ export function Work() {
           <h3>Standout repositories.</h3>
         </div>
         <div className="repo-grid">
-          {repositories.map((repo, index) => (
+          {visibleRepos.map((repo, index) => (
             <Tilt className="repo-card rise" key={repo.name} maxX={4} maxY={5}>
               <span className="repo-index">0{index + 1}</span>
               <h3>{repo.name}</h3>
@@ -240,7 +284,45 @@ export function Work() {
   )
 }
 
+function CountUp({ value, suffix = '' }: { value: number; suffix?: string }) {
+  const { paused } = useMotion()
+  const [shown, setShown] = useState(0)
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    if (paused) {
+      setShown(value)
+      return
+    }
+    let frame = 0
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return
+      const start = performance.now()
+      const step = (now: number) => {
+        const progress = Math.min(1, (now - start) / 900)
+        setShown(Math.round((1 - (1 - progress) ** 3) * value))
+        if (progress < 1) frame = requestAnimationFrame(step)
+      }
+      frame = requestAnimationFrame(step)
+      observer.disconnect()
+    }, { threshold: 0.4 })
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [paused, value])
+  return (
+    <strong ref={ref}>
+      {shown}
+      {suffix && <span>{suffix}</span>}
+    </strong>
+  )
+}
+
 export function Impact() {
+  const { github } = useStudio()
   return (
     <section className="impact" aria-label="Outcomes">
       <div className="section-inner">
@@ -248,14 +330,36 @@ export function Impact() {
         <div className="impact-grid">
           {impact.map((item) => (
             <div key={item.label}>
-              <strong>
-                {item.value}
-                <span>%</span>
-              </strong>
+              <CountUp value={Number(item.value)} suffix="%" />
               <p>{item.label}</p>
               <small>{item.note}</small>
             </div>
           ))}
+          <div>
+            <CountUp value={credentialCount} suffix="+" />
+            <p>Credentials</p>
+            <small>Courses and research ethics</small>
+          </div>
+          <div>
+            <CountUp value={github.repos} suffix="+" />
+            <p>Public repositories</p>
+            <small>{github.live ? 'Live from GitHub' : 'Saved count if GitHub is busy'}</small>
+          </div>
+        </div>
+        <div className="github-panel">
+          <p>
+            {github.live ? 'Live GitHub' : 'GitHub snapshot'} · {github.followers} followers · {github.languages.join(' · ') || 'Python · TypeScript'}
+          </p>
+          <ul>
+            {github.top.map((repo) => (
+              <li key={repo.name}>
+                <a href={repo.url} target="_blank" rel="noopener noreferrer">
+                  {repo.name}
+                  {repo.stars > 0 ? ` · ${repo.stars}★` : ''}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

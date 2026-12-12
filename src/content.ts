@@ -533,3 +533,94 @@ export const specialties = [
   'Analytics',
   'Research',
 ] as const
+
+export const workCategories = ['All', 'AI & LLMs', 'Data Engineering', 'ML & Research', '3D & Dashboards'] as const
+export type WorkCategory = (typeof workCategories)[number]
+
+const categoryById: Record<string, Exclude<WorkCategory, 'All'>> = {
+  housing: 'Data Engineering',
+  fraud: 'ML & Research',
+  churn: 'ML & Research',
+  rolefit: 'AI & LLMs',
+  rag: 'AI & LLMs',
+  writing: 'AI & LLMs',
+  'us-county-atlas': '3D & Dashboards',
+  'ai-engineering-studio': 'AI & LLMs',
+  'ml-eval-bench': 'ML & Research',
+  'adaptive-credit-card-fraud-detection': 'ML & Research',
+}
+
+export function categoryOf(id: string): Exclude<WorkCategory, 'All'> {
+  return categoryById[id] ?? 'ML & Research'
+}
+
+export const projectStack: Record<string, string> = {
+  housing: 'Python · C · ETL · Tableau · Parquet',
+  fraud: 'Python · scikit-learn · TensorFlow · Deep Q-Learning',
+  churn: 'Python · SQL · Azure ML · Power BI',
+  rolefit: 'Personal build, still in progress',
+  rag: 'React · Flask · PostgreSQL · ChromaDB · Gemini',
+  writing: 'Essays and a practitioner’s guide',
+}
+
+export const publications = [
+  {
+    id: 'book',
+    kind: 'Book',
+    title: 'Advanced AI & Machine Learning Models',
+    summary: 'A practitioner’s guide spanning neural networks, transformers, RAG, and reinforcement learning.',
+    href: 'https://zenodo.org/records/21197092',
+    label: 'Read the book',
+  },
+  {
+    id: 'vectorless',
+    kind: 'Article',
+    title: 'Vectorless RAG',
+    summary: 'An exploration of retrieval approaches for constrained environments.',
+    href: 'https://www.linkedin.com/feed/update/urn:li:activity:7441855809979908096/',
+    label: 'Read the discussion',
+  },
+  {
+    id: 'paper',
+    kind: 'Paper',
+    title: 'Adaptive credit card fraud detection',
+    summary:
+      'Machine learning and deep reinforcement learning for fraud that changes over time. Published with IJSRET.',
+    href: 'https://doi.org/10.5281/zenodo.17119185',
+    label: 'Read the paper',
+    code: 'https://github.com/Nooguri13/adaptive-credit-card-fraud-detection',
+  },
+] as const
+
+export const orbitSkills = [
+  'Python',
+  'PyTorch',
+  'TensorFlow',
+  'scikit-learn',
+  'SQL',
+  'React',
+  'TypeScript',
+  'Three.js',
+  'FastAPI',
+  'Docker',
+  'AWS',
+  'Azure',
+  'Databricks',
+  'Power BI',
+  'Tableau',
+  'PostgreSQL',
+  'Gemini',
+  'RAG',
+  'Flask',
+  'LangChain',
+] as const
+
+export const credentialCount =
+  featuredCredentials.length + credentialGroups.reduce((sum, group) => sum + group.items.length, 0)
+
+export function flatCredentials() {
+  return [
+    ...featuredCredentials.map((item) => ({ ...item, group: 'Featured' })),
+    ...credentialGroups.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label }))),
+  ]
+}
