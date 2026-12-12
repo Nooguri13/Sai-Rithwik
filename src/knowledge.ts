@@ -5,6 +5,7 @@ import {
   enquiryForm,
   honors,
   phoneDisplay,
+  profiles,
   projects,
   publications,
   roleProofs,
@@ -37,7 +38,7 @@ export function experienceBrief() {
       const links = roleProofs(role)
         .map((item) => `${item.label}: ${item.href}`)
         .join(' ')
-      return `${role.when}: ${role.title} at ${role.company}. ${role.body}${links ? ` ${links}` : ''}`
+      return `${role.when.replaceAll('\n', ' ')}: ${role.title} at ${role.company}. ${role.body}${links ? ` ${links}` : ''}`
     })
     .join('\n')
 }
@@ -48,7 +49,7 @@ export function dssgBrief() {
   const links = roleProofs(role)
     .map((item) => `${item.label}: ${item.href}`)
     .join(' ')
-  return `${role.when}: ${role.title} at ${role.company}. ${role.body} ${links}`
+  return `${role.when.replaceAll('\n', ' ')}: ${role.title} at ${role.company}. ${role.body} ${links}`
 }
 
 export function projectBrief() {
@@ -60,64 +61,109 @@ export function skillBrief() {
 }
 
 export function contactBrief() {
-  return `Email ${email}. Phone ${phoneDisplay}. Enquiry form ${enquiryForm}. GitHub github.com/Nooguri13. LinkedIn linkedin.com/in/sai-rithwik-nooguri.`
+  return `Email ${email}. Phone ${phoneDisplay}. Enquiry form ${enquiryForm}. GitHub ${profiles.github}. LinkedIn https://www.linkedin.com/in/sai-rithwik-nooguri.`
+}
+
+/** Compact source of truth for the in-browser model. Every link here is already on the site. */
+export function verifiedFactSheet() {
+  const spinnaker = publications.find((item) => item.id === 'spinnaker')
+  return [
+    whoami(),
+    'University and civic work are in Jacksonville, Florida. Sai is based in the United States.',
+    `Education: ${degree.title}, ${degree.school}. Diploma note: ${degree.href}`,
+    spinnaker ? `UNF Spinnaker op-ed: ${spinnaker.title}. ${spinnaker.links.map((link) => link.href).join(' ')}` : '',
+    `The only enquiry URL: ${enquiryForm}`,
+    contactBrief(),
+    'Experience:',
+    experienceBrief(),
+    'Honors:',
+    honorsBrief(),
+    'Publications, book, and writing:',
+    papersBrief(),
+    'Projects:',
+    projectBrief(),
+    'Skills:',
+    skillBrief(),
+    `Credential count on the portfolio: ${credentialCount}. Named examples include Anthropic Claude 101, Anthropic Claude Code 101, MongoDB RAG and database administration, AWS Educate Generative AI, Databricks AI Agent Fundamentals, Microsoft Learn MCP, and CITI research-ethics courses.`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+const leads: Record<string, string> = {
+  'How to contact Sai': 'The useful version is short: here is how to actually reach Sai.',
+  'Florida Data Science for Social Good': 'This one has names attached: FL-DSSG, Dr. Karthikeyan Umapathy, and the City of Jacksonville.',
+  'Honors and community': 'Public honors only, each with the link that announced it.',
+  'Published papers': 'The publication record, with the DOI and the page it lives on.',
+  Book: 'The book is a real object: an ISBN, a Zenodo PDF, and both Amazon editions.',
+  Education: 'The degree is the UNF master’s in data science, with the Jacksonville research beside it.',
+  Certifications: 'A long shelf. These are the credentials the portfolio names outright.',
+  Experience: 'The timeline, in the roles Sai actually held.',
+  'Core tech stack': 'Same three groups as the skills section, said a little more plainly.',
+  Availability: 'He is open to the work named here, from the United States.',
+  'Selected work': 'A walk through the projects, then the papers that sit behind the research.',
+  'From the portfolio': 'The closest match on the site, kept inside what is actually published there.',
+  'Ask about Sai': 'A true introduction, plus a few doors you can open next.',
+}
+
+function reply(title: string, body: string) {
+  const lead = leads[title]
+  return { title, body: lead ? `${lead}\n\n${body}` : body }
 }
 
 export function answerQuestion(query: string) {
   const q = query.toLowerCase()
+  const spinnaker = publications.find((item) => item.id === 'spinnaker')
+  const spinnakerNote = spinnaker?.links[0]?.href
+    ? `He also wrote a UNF Spinnaker op-ed on AI and the job market: ${spinnaker.links[0].href}`
+    : 'He also wrote a UNF Spinnaker op-ed on AI and the job market.'
   if (/\b(contact|email|phone|reach|hire|call|enquiry|inquiry)\b/.test(q)) {
-    return { title: 'How to contact Sai', body: `${contactBrief()} He is open to AI engineering, data science, analytics, and research roles.` }
+    return reply('How to contact Sai', `${contactBrief()} He is open to AI engineering, data science, analytics, and research roles.`)
   }
   if (/dssg|umapathy|37120|social good|osemn|mysidewalk|midsized/.test(q)) {
-    return { title: 'Florida Data Science for Social Good', body: dssgBrief() }
+    return reply('Florida Data Science for Social Good', dssgBrief())
   }
   if (/honor|hiac|rims|fellow|community/.test(q)) {
-    return { title: 'Honors and community', body: honorsBrief() }
+    return reply('Honors and community', honorsBrief())
   }
   if (/paper|doi|ijsret|journal|publication/.test(q)) {
-    return { title: 'Published papers', body: papersBrief() }
+    const papers = publications.filter((item) => item.kind === 'Paper')
+    const lines = papers.map((item) => {
+      const doi = item.links.find((link) => link.href.includes('doi.org'))
+      return `${item.title}. ${item.venue ?? ''}${doi ? ` ${doi.href}` : ''}`
+    })
+    const oped = spinnaker?.links[0]?.href ? `${spinnaker.title}: ${spinnaker.links[0].href}` : ''
+    return reply('Published papers', [...lines, oped].filter(Boolean).join('\n\n'))
   }
   if (/book|zenodo|kindle|hardcover|practitioner/.test(q)) {
-    return { title: 'Book', body: bookBrief() }
+    return reply('Book', bookBrief())
   }
   if (/degree|unf|university|master|education|diploma|florida/.test(q)) {
-    return {
-      title: 'Education',
-      body: `${degree.title}, ${degree.school}. ${degree.href} He also wrote a UNF Spinnaker op-ed on AI and the job market.\n\n${dssgBrief()}`,
-    }
+    return reply('Education', `${degree.title}, ${degree.school}. ${degree.href} ${spinnakerNote}\n\n${dssgBrief()}`)
   }
   if (/cert|credential|anthropic|aws|databricks|mongodb|citi/.test(q)) {
-    return {
-      title: 'Certifications',
-      body: `Sai lists ${credentialCount} credentials, including Anthropic Claude 101 and Claude Code 101, MongoDB RAG and database administration, AWS Educate Generative AI, Databricks AI Agent Fundamentals, Microsoft Learn MCP, and CITI research-ethics courses.`,
-    }
+    return reply(
+      'Certifications',
+      `Sai lists ${credentialCount} credentials, including Anthropic Claude 101 and Claude Code 101, MongoDB RAG and database administration, AWS Educate Generative AI, Databricks AI Agent Fundamentals, Microsoft Learn MCP, and CITI research-ethics courses.`,
+    )
   }
   if (/experience|job|intern|journey|gkb|kundan|jacksonville/.test(q)) {
-    return { title: 'Experience', body: experienceBrief() }
+    return reply('Experience', experienceBrief())
   }
   if (/skill|stack|python|tool|pytorch|sql/.test(q)) {
-    return { title: 'Core tech stack', body: skillBrief() }
+    return reply('Core tech stack', skillBrief())
   }
   if (/availab|open to|hiring|opportunit/.test(q)) {
-    return {
-      title: 'Availability',
-      body: 'Sai is open to opportunities in AI engineering, data science, analytics, and research. He is based in the United States.',
-    }
+    return reply('Availability', 'Sai is open to opportunities in AI engineering, data science, analytics, and research. He is based in the United States.')
   }
   if (/project|rag|fraud|housing|atlas|portfolio|work/.test(q)) {
-    return { title: 'Selected work', body: `${projectBrief()}\n\n${papersBrief()}` }
+    return reply('Selected work', projectBrief())
   }
   const tokens = q.split(/[^a-z0-9+#.]+/).filter((token) => token.length > 2)
   const haystack = `${projectBrief()}\n${experienceBrief()}\n${skillBrief()}\n${contactBrief()}`
   const hits = tokens.filter((token) => haystack.toLowerCase().includes(token))
   if (hits.length) {
-    return {
-      title: 'From the portfolio',
-      body: `Closest match for “${query.trim()}”.\n\n${projectBrief().split('\n').slice(0, 3).join('\n')}\n\n${contactBrief()}`,
-    }
+    return reply('From the portfolio', `Closest match for “${query.trim()}”.\n\n${projectBrief().split('\n').slice(0, 3).join('\n')}\n\n${contactBrief()}`)
   }
-  return {
-    title: 'Ask about Sai',
-    body: `${whoami()}\n\nTry a starter question about projects, experience, the tech stack, or how to get in touch.`,
-  }
+  return reply('Ask about Sai', `${whoami()}\n\nTry a starter question about projects, experience, the tech stack, or how to get in touch.`)
 }
