@@ -1,6 +1,8 @@
 export const email = 'rithwiknuguri13@gmail.com'
 export const phoneDisplay = '+1 (904) 535-9707'
 export const phoneHref = 'tel:+19045359707'
+export const enquiryForm =
+  'https://docs.google.com/forms/d/e/1FAIpQLSdruIo21-kkE8lVBKSjlDVCqzbKJZxLT1jkAvKoOAv7ewe7mQ/viewform'
 
 export const profiles = {
   github: 'https://github.com/Nooguri13',
@@ -26,13 +28,44 @@ export type Project = {
   meta: string
   title: string
   summary: string
-  visual: 'housing' | 'fraud' | 'churn' | 'rolefit' | 'rag' | 'writing'
+  visual: 'housing' | 'fraud' | 'churn' | 'rolefit' | 'rag' | 'writing' | 'dssg'
   summaryLabel?: string
   blocks?: DetailBlock[]
   action?: Link
 }
 
 export const projects: Project[] = [
+  {
+    id: 'dssg',
+    index: '07',
+    kicker: 'FL-DSSG / URBAN ANALYTICS',
+    meta: '2025',
+    title: 'FL-DSSG: benchmarking\nJacksonville.',
+    summary:
+      'Built an OSEMN data pipeline pulling public datasets from the U.S. Census Bureau, EPA, BLS APIs, CMS National Provider Index, Feeding America, Zillow, and mySidewalk, powering interactive Tableau dashboards that benchmark Jacksonville against 13 peer U.S. metropolitan areas on ISO 37120 sustainable-city KPIs.',
+    visual: 'dssg',
+    summaryLabel: 'Explore the project',
+    blocks: [
+      {
+        title: 'The program',
+        body: 'Student Researcher (Data Science) with Florida Data Science for Social Good (FL-DSSG) at the University of North Florida, January 2025 – December 2025. Faculty / DSSG Expert: Dr. Karthikeyan Umapathy (Professor of Computing, UNF).',
+        link: { href: 'https://dssg.unf.edu/', label: 'FL-DSSG Program' },
+      },
+      {
+        title: 'The project',
+        body: 'Comparative Urban Analytics: Application of ISO 37120 for Benchmarking Jacksonville against Major Midsized U.S. Metropolitan Areas (#AI4DSSG-006).',
+        link: {
+          href: 'https://dssg.unf.edu/CollabProjectRepo.html',
+          label: 'FL-DSSG Project Repository',
+        },
+      },
+      {
+        title: 'Community partner',
+        body: 'City of Jacksonville.',
+        link: { href: 'https://www.jacksonville.gov/', label: 'City of Jacksonville' },
+      },
+    ],
+  },
   {
     id: 'housing',
     index: '01',
@@ -53,7 +86,7 @@ export const projects: Project[] = [
         body: 'Playwright and SQL pipeline for Duval County parcels at the JAX Rental Housing Project, with rent and sales analysis across four ZIP codes.',
         link: {
           href: 'https://jaxrentalhousingproject.domains.unf.edu/people/',
-          label: 'UNF project people page ↗',
+          label: 'UNF project people page',
         },
       },
       {
@@ -112,7 +145,7 @@ export const projects: Project[] = [
         body: 'RoleFit Studio is an ongoing personal project. Current work focuses on cleaner skill extraction and consistent one-page resume layouts. It is not yet presented as a public product.',
         link: {
           href: 'mailto:rithwiknuguri13@gmail.com?subject=Tell%20me%20about%20RoleFit%20Studio',
-          label: 'Ask me about the build ↗',
+          label: 'Ask me about the build',
         },
       },
     ],
@@ -135,7 +168,7 @@ export const projects: Project[] = [
         body: 'Extended the platform with API tokens, webhooks, agent-triggered forms, and audit trails. The platform remains an ongoing build.',
         link: {
           href: 'https://www.linkedin.com/posts/sai-rithwik-nooguri_ai-rag-aiengineering-activity-7442289419396599809-N77o',
-          label: 'Two-stage document RAG notes ↗',
+          label: 'Two-stage document RAG notes',
         },
       },
     ],
@@ -154,14 +187,14 @@ export const projects: Project[] = [
       {
         title: 'Advanced AI & Machine Learning Models',
         body: 'A practitioner’s guide spanning neural networks, transformers, RAG, and reinforcement learning.',
-        link: { href: 'https://zenodo.org/records/21197092', label: 'Open-access PDF on Zenodo ↗' },
+        link: { href: 'https://zenodo.org/records/21197092', label: 'Open-access PDF on Zenodo' },
       },
       {
         title: 'Vectorless RAG',
         body: 'Redefining Retrieval-Augmented Generation: retrieval without embeddings, using symbolic cues, rule-based indexing, and sparse representations.',
         link: {
           href: 'https://www.linkedin.com/posts/sai-rithwik-nooguri_vectorless-retrieval-augmented-generation-activity-7441855809979908096-Iq8e',
-          label: 'Read the article ↗',
+          label: 'Read the article',
         },
       },
     ],
@@ -238,6 +271,12 @@ export type Role = {
   body: string
   tags: string[]
   proof?: Link
+  proofs?: Link[]
+}
+
+export function roleProofs(role: Role): Link[] {
+  if (role.proofs?.length) return role.proofs
+  return role.proof ? [role.proof] : []
 }
 
 export const roles: Role[] = [
@@ -251,6 +290,18 @@ export const roles: Role[] = [
       href: 'https://jaxrentalhousingproject.domains.unf.edu/people/',
       label: 'UNF project people page',
     },
+  },
+  {
+    when: 'January 2025 –\nDecember 2025',
+    title: 'Student Researcher (Data Science)',
+    company: 'Florida Data Science for Social Good (FL-DSSG), University of North Florida',
+    body: 'Comparative Urban Analytics: Application of ISO 37120 for Benchmarking Jacksonville against Major Midsized U.S. Metropolitan Areas (#AI4DSSG-006). Faculty / DSSG Expert: Dr. Karthikeyan Umapathy (Professor of Computing, UNF). Community Partner: City of Jacksonville. Built an OSEMN data pipeline pulling public datasets from the U.S. Census Bureau, EPA, BLS APIs, CMS National Provider Index, Feeding America, Zillow, and mySidewalk, powering interactive Tableau dashboards that benchmark Jacksonville against 13 peer U.S. metropolitan areas on ISO 37120 sustainable-city KPIs.',
+    tags: ['Python', 'SQL', 'Tableau', 'mySidewalk'],
+    proofs: [
+      { href: 'https://dssg.unf.edu/CollabProjectRepo.html', label: 'FL-DSSG Project Repository' },
+      { href: 'https://dssg.unf.edu/', label: 'FL-DSSG Program' },
+      { href: 'https://www.jacksonville.gov/', label: 'City of Jacksonville' },
+    ],
   },
   {
     when: 'AUG · DEC 2025',
@@ -554,6 +605,7 @@ export const workCategories = ['All', 'AI & LLMs', 'Data Engineering', 'ML & Res
 export type WorkCategory = (typeof workCategories)[number]
 
 const categoryById: Record<string, Exclude<WorkCategory, 'All'>> = {
+  dssg: 'Data Engineering',
   housing: 'Data Engineering',
   fraud: 'ML & Research',
   churn: 'ML & Research',
@@ -572,6 +624,7 @@ export function categoryOf(id: string): Exclude<WorkCategory, 'All'> {
 }
 
 export const projectStack: Record<string, string> = {
+  dssg: 'Python · SQL · Tableau · mySidewalk',
   housing: 'Python · C · ETL · Tableau · Parquet',
   fraud: 'Python · scikit-learn · TensorFlow · Deep Q-Learning',
   churn: 'Python · SQL · Azure ML · Power BI',

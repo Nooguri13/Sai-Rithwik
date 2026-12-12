@@ -1,5 +1,6 @@
 import { degree } from '../content'
 import { ExternalLink } from './ExternalLink'
+import { Icon } from './Icons'
 
 export function About() {
   return (
@@ -43,14 +44,14 @@ export function About() {
             className="text-link"
             href="https://unfspinnaker.com/112460/opinions/opinion-ai-is-reshaping-the-job-market-students-need-to-catch-up/"
           >
-            Read the Spinnaker op-ed ↗
+            Read the Spinnaker op-ed <Icon name="arrow-up-right" />
           </ExternalLink>
           <div className="education" id="education">
             <div>
               <span className="eyebrow">{degree.school}</span>
               <h3>{degree.title}</h3>
               <ExternalLink className="degree-link" href={degree.href}>
-                {degree.label} ↗
+                {degree.label} <Icon name="arrow-up-right" />
               </ExternalLink>
             </div>
           </div>

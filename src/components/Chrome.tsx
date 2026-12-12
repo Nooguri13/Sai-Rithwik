@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMotion } from '../motion'
 import { useStudio } from '../studio'
+import { Icon } from './Icons'
 
 export function Chrome() {
   const { paused } = useMotion()
@@ -49,7 +50,7 @@ export function Chrome() {
       <div className="progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       {showTop && (
         <button type="button" className="to-top" onClick={() => window.scrollTo({ top: 0, behavior: paused ? 'auto' : 'smooth' })}>
-          Top ↑
+          Top <Icon name="arrow-up" />
         </button>
       )}
       <button type="button" className="sr-only" onClick={() => setPalette(true)}>

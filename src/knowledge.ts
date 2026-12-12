@@ -2,10 +2,12 @@ import {
   credentialCount,
   degree,
   email,
+  enquiryForm,
   honors,
   phoneDisplay,
   projects,
   publications,
+  roleProofs,
   roles,
   skillGroups,
 } from './content'
@@ -31,8 +33,22 @@ export function honorsBrief() {
 
 export function experienceBrief() {
   return roles
-    .map((role) => `${role.when}: ${role.title} at ${role.company}. ${role.body}`)
+    .map((role) => {
+      const links = roleProofs(role)
+        .map((item) => `${item.label}: ${item.href}`)
+        .join(' ')
+      return `${role.when}: ${role.title} at ${role.company}. ${role.body}${links ? ` ${links}` : ''}`
+    })
     .join('\n')
+}
+
+export function dssgBrief() {
+  const role = roles.find((item) => item.company.includes('FL-DSSG'))
+  if (!role) return ''
+  const links = roleProofs(role)
+    .map((item) => `${item.label}: ${item.href}`)
+    .join(' ')
+  return `${role.when}: ${role.title} at ${role.company}. ${role.body} ${links}`
 }
 
 export function projectBrief() {
@@ -44,13 +60,16 @@ export function skillBrief() {
 }
 
 export function contactBrief() {
-  return `Email ${email}. Phone ${phoneDisplay}. GitHub github.com/Nooguri13. LinkedIn linkedin.com/in/sai-rithwik-nooguri.`
+  return `Email ${email}. Phone ${phoneDisplay}. Enquiry form ${enquiryForm}. GitHub github.com/Nooguri13. LinkedIn linkedin.com/in/sai-rithwik-nooguri.`
 }
 
 export function answerQuestion(query: string) {
   const q = query.toLowerCase()
-  if (/contact|email|phone|reach|hire|call/.test(q)) {
+  if (/\b(contact|email|phone|reach|hire|call|enquiry|inquiry)\b/.test(q)) {
     return { title: 'How to contact Sai', body: `${contactBrief()} He is open to AI engineering, data science, analytics, and research roles.` }
+  }
+  if (/dssg|umapathy|37120|social good|osemn|mysidewalk|midsized/.test(q)) {
+    return { title: 'Florida Data Science for Social Good', body: dssgBrief() }
   }
   if (/honor|hiac|rims|fellow|community/.test(q)) {
     return { title: 'Honors and community', body: honorsBrief() }
@@ -64,7 +83,7 @@ export function answerQuestion(query: string) {
   if (/degree|unf|university|master|education|diploma|florida/.test(q)) {
     return {
       title: 'Education',
-      body: `${degree.title}, ${degree.school}. ${degree.href} He also wrote a UNF Spinnaker op-ed on AI and the job market.`,
+      body: `${degree.title}, ${degree.school}. ${degree.href} He also wrote a UNF Spinnaker op-ed on AI and the job market.\n\n${dssgBrief()}`,
     }
   }
   if (/cert|credential|anthropic|aws|databricks|mongodb|citi/.test(q)) {

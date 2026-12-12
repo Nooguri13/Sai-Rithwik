@@ -3,16 +3,19 @@ import {
   credentialCount,
   degree,
   email,
+  enquiryForm,
   honors,
   phoneDisplay,
   phoneHref,
   profiles,
   projects,
   publications,
+  roleProofs,
   roles,
   skillGroups,
 } from '../content'
-import { answerQuestion, bookBrief, contactBrief, experienceBrief, honorsBrief, papersBrief, projectBrief, skillBrief, whoami } from '../knowledge'
+import { answerQuestion, bookBrief, contactBrief, dssgBrief, experienceBrief, honorsBrief, papersBrief, projectBrief, skillBrief, whoami } from '../knowledge'
+import { Icon, type IconName } from './Icons'
 import { sceneModes, useStudio, type SceneMode } from '../studio'
 import { useMotion } from '../motion'
 import { ExternalLink } from './ExternalLink'
@@ -32,20 +35,32 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const commands = useMemo(() => {
-    const jump = (href: string) => () => {
+    const go = (hash: string) => () => {
       studio.setPalette(false)
-      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+      if (window.location.hash === hash) window.scrollTo({ top: 0, behavior: 'smooth' })
+      else window.location.hash = hash
     }
-    const list: { id: string; label: string; hint: string; run: () => void }[] = [
-      { id: 'home', label: 'Go to home', hint: 'Section', run: jump('#home') },
-      { id: 'work', label: 'Go to work', hint: 'Section', run: jump('#work') },
-      { id: 'lab', label: 'Open the ML lab', hint: 'Playground', run: jump('#lab') },
-      { id: 'writing', label: 'Go to publications', hint: 'Section', run: jump('#writing') },
-      { id: 'honors', label: 'Go to honors', hint: 'Section', run: jump('#honors') },
-      { id: 'experience', label: 'Go to experience', hint: 'Section', run: jump('#experience') },
-      { id: 'about', label: 'Go to about', hint: 'Section', run: jump('#about') },
-      { id: 'skills', label: 'Go to skills', hint: 'Section', run: jump('#skills') },
-      { id: 'contact', label: 'Go to contact', hint: 'Section', run: jump('#contact') },
+    const list: { id: string; label: string; hint: string; icon?: IconName; run: () => void }[] = [
+      { id: 'home', label: 'Go to home', hint: 'Page', run: go('#/') },
+      { id: 'projects', label: 'Go to projects', hint: 'Page', run: go('#/projects') },
+      { id: 'research', label: 'Go to research and book', hint: 'Page', run: go('#/research') },
+      { id: 'experience', label: 'Go to experience and skills', hint: 'Page', run: go('#/experience') },
+      { id: 'lab', label: 'Open the ML lab', hint: 'Page', run: go('#/lab') },
+      { id: 'contact', label: 'Go to contact', hint: 'Page', run: go('#/contact') },
+      {
+        id: 'enquiry',
+        label: 'Enquiry now',
+        hint: 'Google Form',
+        icon: 'form',
+        run: () => window.open(enquiryForm, '_blank', 'noopener,noreferrer'),
+      },
+      { id: 'ask', label: 'Ask about Sai', hint: 'Assistant', run: () => { studio.setAssistant(true); studio.setPalette(false) } },
+      {
+        id: 'dssg',
+        label: 'Open FL-DSSG with Dr. Karthikeyan Umapathy',
+        hint: '#AI4DSSG-006',
+        run: go('#/experience'),
+      },
       ...projects.map((project) => ({
         id: project.id,
         label: `Open ${project.title.replaceAll('\n', ' ')}`,
@@ -53,13 +68,13 @@ export function CommandPalette() {
         run: () => {
           studio.setProjectId(project.id)
           studio.setPalette(false)
-          document.querySelector('#work')?.scrollIntoView({ behavior: 'smooth' })
+          if (window.location.hash !== '#/projects') window.location.hash = '#/projects'
         },
       })),
-      { id: 'github', label: 'Open GitHub', hint: 'Profile', run: () => window.open(profiles.github, '_blank', 'noopener') },
-      { id: 'linkedin', label: 'Open LinkedIn', hint: 'Profile', run: () => window.open(profiles.linkedin, '_blank', 'noopener') },
-      { id: 'mail', label: 'Email Sai', hint: email, run: () => { window.location.href = `mailto:${email}` } },
-      { id: 'tel', label: 'Call Sai', hint: phoneDisplay, run: () => { window.location.href = phoneHref } },
+      { id: 'github', label: 'Open GitHub', hint: 'Profile', icon: 'github', run: () => window.open(profiles.github, '_blank', 'noopener,noreferrer') },
+      { id: 'linkedin', label: 'Open LinkedIn', hint: 'Profile', icon: 'linkedin', run: () => window.open(profiles.linkedin, '_blank', 'noopener,noreferrer') },
+      { id: 'mail', label: 'Email Sai', hint: email, icon: 'gmail', run: () => { window.location.href = `mailto:${email}` } },
+      { id: 'tel', label: 'Call Sai', hint: phoneDisplay, icon: 'phone', run: () => { window.location.href = phoneHref } },
       { id: 'copy-mail', label: 'Copy email', hint: email, run: () => copyText(email, 'Email copied', studio.toast) },
       { id: 'copy-phone', label: 'Copy phone', hint: phoneDisplay, run: () => copyText(phoneDisplay, 'Phone copied', studio.toast) },
       ...sceneModes.map((item) => ({
@@ -69,7 +84,6 @@ export function CommandPalette() {
         run: () => studio.setMode(item.id),
       })),
       { id: 'motion', label: paused ? 'Play motion' : 'Pause motion', hint: 'Accessibility', run: () => { toggle(); studio.toast(paused ? 'Motion playing' : 'Motion paused') } },
-      { id: 'ask', label: 'Ask about Sai', hint: 'Assistant', run: () => { studio.setAssistant(true); studio.setPalette(false) } },
       { id: 'term', label: 'Open terminal', hint: 'CLI', run: () => { studio.setTerminal(true); studio.setPalette(false) } },
       { id: 'resume', label: 'Open resume', hint: 'Print', run: () => { studio.setResume(true); studio.setPalette(false) } },
     ]
@@ -118,7 +132,10 @@ export function CommandPalette() {
           {filtered.slice(0, 8).map((command, itemIndex) => (
             <li key={command.id}>
               <button type="button" className={command === active ? 'is-active' : undefined} onMouseEnter={() => setIndex(itemIndex)} onClick={() => { command.run(); studio.setPalette(false) }}>
-                <span>{command.label}</span>
+                <span className="icon-label">
+                  {command.icon && <Icon name={command.icon} />}
+                  {command.label}
+                </span>
                 <small>{command.hint}</small>
               </button>
             </li>
@@ -135,7 +152,7 @@ export function AssistantDrawer() {
   const [question, setQuestion] = useState('')
   const [log, setLog] = useState<{ q: string; title: string; body: string }[]>([])
   if (!studio.assistant) return null
-  const chips = ['Published papers', 'The book', 'Honors', 'UNF degree', 'Work experience summary', 'How to contact Sai']
+  const chips = ['Published papers', 'The book', 'FL-DSSG', 'Honors', 'UNF degree', 'Work experience summary', 'How to contact Sai']
   function ask(text: string) {
     const result = answerQuestion(text)
     setLog((current) => [...current, { q: text, ...result }])
@@ -192,16 +209,18 @@ export function TerminalModal() {
   function run(raw: string) {
     const [command, arg] = raw.trim().toLowerCase().split(/\s+/)
     const reply: Record<string, string> = {
-      help: 'help, whoami, projects, experience, skills, certs, papers, book, honors, contact, 3d [globe|constellation|terrain], resume, clear',
+      help: 'help, whoami, projects, experience, dssg, skills, certs, papers, book, honors, contact, enquiry, 3d [globe|constellation|terrain], resume, clear',
       whoami: whoami(),
       projects: projectBrief(),
       experience: experienceBrief(),
+      dssg: dssgBrief(),
       skills: skillBrief(),
-      certs: `${credentialCount} credentials on file. Open the skills section to search them.`,
+      certs: `${credentialCount} credentials on file. Open the experience page to search them.`,
       papers: papersBrief(),
       book: bookBrief(),
       honors: honorsBrief(),
       contact: contactBrief(),
+      enquiry: `Enquiry form: ${enquiryForm}`,
       resume: 'Opening the resume.',
       clear: '',
     }
@@ -291,7 +310,19 @@ export function ResumeModal() {
           ))}
           <h3>Experience</h3>
           {roles.map((role) => (
-            <p key={role.company}><strong>{role.title}</strong>, {role.company} · {role.when}<br />{role.body}</p>
+            <p key={`${role.company}-${role.when}`}>
+              <strong>{role.title}</strong>, {role.company} · {role.when}
+              <br />
+              {role.body}
+              {roleProofs(role).length > 0 && (
+                <>
+                  <br />
+                  {roleProofs(role).map((proof) => (
+                    <a key={proof.href} href={proof.href}>{proof.label}. </a>
+                  ))}
+                </>
+              )}
+            </p>
           ))}
           <h3>Selected work</h3>
           {projects.map((project) => (
@@ -343,10 +374,18 @@ export function CaseModal() {
           <section key={block.title ?? block.body}>
             {block.title && <h3>{block.title}</h3>}
             <p>{block.body}</p>
-            {block.link && <ExternalLink href={block.link.href}>{block.link.label}</ExternalLink>}
+            {block.link && (
+              <ExternalLink href={block.link.href}>
+                {block.link.label} <Icon name="arrow-up-right" />
+              </ExternalLink>
+            )}
           </section>
         ))}
-        {project.action && <ExternalLink href={project.action.href}>{project.action.label} ↗</ExternalLink>}
+        {project.action && (
+          <ExternalLink href={project.action.href}>
+            {project.action.label} <Icon name="arrow-up-right" />
+          </ExternalLink>
+        )}
         <button type="button" className="icon-btn" onClick={() => studio.setProjectId(null)}>Close</button>
       </article>
     </div>

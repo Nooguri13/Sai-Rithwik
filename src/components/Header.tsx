@@ -1,36 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
+import { enquiryForm } from '../content'
+import { RouteLink, type Route } from '../router'
 import { useStudio } from '../studio'
+import { ExternalLink } from './ExternalLink'
+import { Icon } from './Icons'
 
-const links = [
-  { href: '#work', id: 'work', label: 'Work' },
-  { href: '#lab', id: 'lab', label: 'Lab' },
-  { href: '#experience', id: 'experience', label: 'Experience' },
-  { href: '#about', id: 'about', label: 'About' },
-  { href: '#skills', id: 'skills', label: 'Skills' },
+const links: { to: Route; label: string }[] = [
+  { to: 'projects', label: 'Projects' },
+  { to: 'research', label: 'Research' },
+  { to: 'experience', label: 'Experience' },
+  { to: 'lab', label: 'Lab' },
+  { to: 'contact', label: 'Contact' },
 ]
 
 export function Header() {
   const studio = useStudio()
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState('home')
   const menuRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    const nodes = ['home', 'contact', ...links.map((link) => link.id)]
-      .map((id) => document.getElementById(id))
-      .filter((node): node is HTMLElement => Boolean(node))
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (visible?.target.id) setActive(visible.target.id)
-      },
-      { rootMargin: '-30% 0px -45% 0px', threshold: [0.1, 0.25, 0.5] },
-    )
-    nodes.forEach((node) => observer.observe(node))
-    return () => observer.disconnect()
-  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -56,20 +42,33 @@ export function Header() {
 
   return (
     <header className="site-header">
-      <a className="brand" href="#home" aria-label="Sai Rithwik home" onClick={close}>
+      <RouteLink className="brand" to="home" onClick={close}>
         sai
-      </a>
+      </RouteLink>
       <nav id="site-nav" className={open ? 'open' : undefined} aria-label="Main navigation">
         {links.map((link) => (
-          <a
-            key={link.id}
-            href={link.href}
-            aria-current={active === link.id ? 'true' : undefined}
-            onClick={close}
-          >
+          <RouteLink key={link.to} to={link.to} onClick={close}>
             {link.label}
-          </a>
+          </RouteLink>
         ))}
+        <div className="nav-menu-tools">
+          <ExternalLink className="menu-enquiry icon-label" href={enquiryForm} onClick={close}>
+            <Icon name="form" />
+            Enquiry now
+          </ExternalLink>
+          <button type="button" onClick={() => { studio.setPalette(true); close() }}>
+            Command palette
+          </button>
+          <button type="button" onClick={() => { studio.setTerminal(true); close() }}>
+            Terminal
+          </button>
+          <button type="button" onClick={() => { studio.setResume(true); close() }}>
+            Resume
+          </button>
+          <button type="button" onClick={() => { studio.setAssistant(true); close() }}>
+            Ask about Sai
+          </button>
+        </div>
       </nav>
       <div className="nav-tools">
         <button type="button" className="icon-btn" onClick={() => studio.setPalette(true)} aria-label="Open command palette">
@@ -82,9 +81,9 @@ export function Header() {
           Resume
         </button>
       </div>
-      <a className="nav-contact" href="#contact" onClick={close}>
-        Let&apos;s talk <span aria-hidden="true">↗</span>
-      </a>
+      <RouteLink className="nav-contact" to="contact" onClick={close}>
+        Let&apos;s talk <Icon name="arrow-up-right" />
+      </RouteLink>
       <button
         ref={menuRef}
         className="menu-toggle"

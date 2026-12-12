@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { email, phoneDisplay, phoneHref, profiles } from '../content'
+import { email, enquiryForm, phoneDisplay, phoneHref, profiles } from '../content'
+import { RouteLink } from '../router'
 import { useStudio } from '../studio'
 import { ExternalLink } from './ExternalLink'
+import { Icon } from './Icons'
 
 export function Contact() {
   const studio = useStudio()
@@ -48,19 +50,25 @@ export function Contact() {
               <br />
               analytics, and research opportunities.
             </p>
+            <ExternalLink className="button enquiry-button magnetic" href={enquiryForm}>
+              <Icon name="form" />
+              Enquiry now
+            </ExternalLink>
             <div className="contact-line">
-              <a className="email" href={`mailto:${email}`}>
+              <a className="email icon-label" href={`mailto:${email}`}>
+                <Icon name="gmail" />
                 {email}
               </a>
               <button id="copy-email" className="copy" type="button" onClick={copyEmail} aria-label="Copy email address">
-                <span aria-hidden="true">⧉</span>
+                <Icon name="copy" />
               </button>
               <span id="copy-status" role="status">
                 {status}
               </span>
             </div>
             <div className="contact-line">
-              <a className="phone" href={phoneHref}>
+              <a className="phone icon-label" href={phoneHref}>
+                <Icon name="phone" />
                 {phoneDisplay}
               </a>
               <button
@@ -74,7 +82,7 @@ export function Contact() {
                   )
                 }}
               >
-                <span aria-hidden="true">⧉</span>
+                <Icon name="copy" />
               </button>
             </div>
             <form
@@ -101,8 +109,16 @@ export function Contact() {
               <button className="button lime magnetic" type="submit">Open email draft</button>
             </form>
             <div className="contact-links">
-              <ExternalLink href={profiles.linkedin}>LinkedIn ↗</ExternalLink>
-              <ExternalLink href={profiles.github}>GitHub ↗</ExternalLink>
+              <ExternalLink className="icon-label" href={profiles.linkedin}>
+                <Icon name="linkedin" />
+                LinkedIn
+                <Icon name="arrow-up-right" />
+              </ExternalLink>
+              <ExternalLink className="icon-label" href={profiles.github}>
+                <Icon name="github" />
+                GitHub
+                <Icon name="arrow-up-right" />
+              </ExternalLink>
             </div>
           </div>
           <a
@@ -111,8 +127,58 @@ export function Contact() {
             aria-label="Email Sai to work together"
           >
             LET&apos;S TALK
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true">
+              <Icon name="arrow-up-right" />
+            </span>
           </a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function ContactBanner() {
+  return (
+    <section className="contact contact-banner" aria-label="Contact">
+      <div className="section-inner">
+        <div className="contact-top">
+          <p className="eyebrow">HAVE A CHALLENGE WORTH SOLVING?</p>
+          <span>AI / DATA / RESEARCH</span>
+        </div>
+        <div className="banner-row">
+          <h2>
+            Let&apos;s build something <em>that matters.</em>
+          </h2>
+          <div>
+            <ExternalLink className="button enquiry-button magnetic" href={enquiryForm}>
+              <Icon name="form" />
+              Enquiry now
+            </ExternalLink>
+            <div className="banner-links">
+              <a className="icon-label" href={`mailto:${email}`}>
+                <Icon name="gmail" />
+                {email}
+              </a>
+              <a className="icon-label" href={phoneHref}>
+                <Icon name="phone" />
+                {phoneDisplay}
+              </a>
+              <ExternalLink className="icon-label" href={profiles.linkedin}>
+                <Icon name="linkedin" />
+                LinkedIn
+                <Icon name="arrow-up-right" />
+              </ExternalLink>
+              <ExternalLink className="icon-label" href={profiles.github}>
+                <Icon name="github" />
+                GitHub
+                <Icon name="arrow-up-right" />
+              </ExternalLink>
+            </div>
+            <RouteLink className="banner-more icon-label" to="contact">
+              Write a note
+              <Icon name="arrow-right" />
+            </RouteLink>
+          </div>
         </div>
       </div>
     </section>
@@ -122,16 +188,40 @@ export function Contact() {
 export function Footer() {
   return (
     <footer>
-      <a className="brand" href="#home">
+      <RouteLink className="brand" to="home">
         sai
-      </a>
+      </RouteLink>
       <span>© 2026 SAI RITHWIK NOOGURI</span>
       <div>
-        <a href={`mailto:${email}`}>{email}</a>
-        <a href={phoneHref}>{phoneDisplay}</a>
-        <ExternalLink href={profiles.linkedin}>LinkedIn ↗</ExternalLink>
-        <ExternalLink href={profiles.github}>GitHub ↗</ExternalLink>
-        <a href="#home">Back to top ↑</a>
+        <a className="icon-label" href={`mailto:${email}`}>
+          <Icon name="gmail" />
+          {email}
+        </a>
+        <a className="icon-label" href={phoneHref}>
+          <Icon name="phone" />
+          {phoneDisplay}
+        </a>
+        <ExternalLink className="icon-label" href={profiles.linkedin}>
+          <Icon name="linkedin" />
+          LinkedIn
+          <Icon name="arrow-up-right" />
+        </ExternalLink>
+        <ExternalLink className="icon-label" href={profiles.github}>
+          <Icon name="github" />
+          GitHub
+          <Icon name="arrow-up-right" />
+        </ExternalLink>
+        <a
+          className="icon-label"
+          href="#/"
+          onClick={(event) => {
+            event.preventDefault()
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+        >
+          Back to top
+          <Icon name="arrow-up" />
+        </a>
       </div>
     </footer>
   )
