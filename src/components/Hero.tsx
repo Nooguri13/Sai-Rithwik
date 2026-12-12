@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, type PointerEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { specialties } from '../content'
 import { useMotion } from '../motion'
 
@@ -6,6 +6,7 @@ const Globe = lazy(() => import('./Globe').then((module) => ({ default: module.G
 
 export function Hero() {
   const { paused, toggle } = useMotion()
+  const [face, setFace] = useState<'avatar' | 'photo'>('avatar')
   const sceneRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const pointer = useRef({ x: 0, y: 0 })
@@ -93,18 +94,29 @@ export function Hero() {
           </Suspense>
           <div className="portrait-stage" ref={stageRef}>
             <div className="portrait-halo" />
-            <div className="portrait-plane">
-              <picture>
-                <source srcSet="/sai-3d-avatar.webp" type="image/webp" />
+            <div className={`portrait-card ${face === 'photo' ? 'is-photo' : 'is-avatar'}`}>
+              {face === 'avatar' ? (
+                <picture>
+                  <source srcSet="/sai-3d-avatar.webp" type="image/webp" />
+                  <img
+                    className="hero-portrait"
+                    src="/sai-3d-avatar.jpg"
+                    alt="3D portrait of Sai Rithwik Nooguri"
+                    width={1000}
+                    height={1000}
+                    fetchPriority="high"
+                  />
+                </picture>
+              ) : (
                 <img
                   className="hero-portrait"
-                  src="/sai-3d-avatar.jpg"
-                  alt="3D cartoon portrait of Sai Rithwik Nooguri"
-                  width={1000}
-                  height={1000}
-                  fetchPriority="high"
+                  src="/sai-portrait.jpg"
+                  alt="Sai Rithwik Nooguri in a navy blazer"
+                  width={800}
+                  height={800}
                 />
-              </picture>
+              )}
+              <span className="portrait-badge">{face === 'avatar' ? '3D AVATAR' : 'PORTRAIT'}</span>
             </div>
             <div className="float-label label-ai">
               <span aria-hidden="true">✳</span> AI ENGINEER
@@ -115,6 +127,14 @@ export function Hero() {
             <p className="portrait-name">
               SAI RITHWIK <span>HUMAN BEHIND THE AI</span>
             </p>
+            <div className="face-toggle" role="group" aria-label="Hero portrait">
+              <button type="button" aria-pressed={face === 'avatar'} onClick={() => setFace('avatar')}>
+                3D avatar
+              </button>
+              <button type="button" aria-pressed={face === 'photo'} onClick={() => setFace('photo')}>
+                Photo
+              </button>
+            </div>
           </div>
           <div className="scene-hud scene-hud-top">
             <span>A LITTLE CURIOSITY. A LOT OF POSSIBILITY.</span>
