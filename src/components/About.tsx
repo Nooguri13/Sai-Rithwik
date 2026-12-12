@@ -1,3 +1,4 @@
+import { degree } from '../content'
 import { ExternalLink } from './ExternalLink'
 
 export function About() {
@@ -42,17 +43,14 @@ export function About() {
             className="text-link"
             href="https://unfspinnaker.com/112460/opinions/opinion-ai-is-reshaping-the-job-market-students-need-to-catch-up/"
           >
-            Read my perspective on AI & work ↗
+            Read the Spinnaker op-ed ↗
           </ExternalLink>
           <div className="education" id="education">
             <div>
-              <span className="eyebrow">UNIVERSITY OF NORTH FLORIDA</span>
-              <h3>MS in Data Science</h3>
-              <ExternalLink
-                className="degree-link"
-                href="https://www.parchment.com/lp/award/21884989-e73a-43c6-959f-d7d6efd31f06"
-              >
-                View degree credential ↗
+              <span className="eyebrow">{degree.school}</span>
+              <h3>{degree.title}</h3>
+              <ExternalLink className="degree-link" href={degree.href}>
+                {degree.label} ↗
               </ExternalLink>
             </div>
           </div>

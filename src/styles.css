@@ -1143,8 +1143,13 @@ button.project-link { width: 100%; background: none; border: 0; border-bottom: 1
   white-space: nowrap;
 }
 .sphere button.is-on { background: var(--lime); color: #182012; }
-.pub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.pub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .pub-card, .skill-panel { border: 1px solid #343b32; border-radius: 16px; padding: 18px; background: #151915; }
+.pub-venue { color: var(--muted); font-size: 14px; }
+.proof-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; }
+.proof-links a { color: var(--lime); border-bottom: 1px solid #536344; font-size: 14px; }
+.honors { margin-top: 48px; }
+.timeline .text-link { display: inline-block; margin: 0 0 12px; color: var(--lime); }
 .skill-panel { margin: 16px 0 28px; }
 .github-panel { margin-top: 22px; color: var(--muted); }
 .github-panel ul { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 0; list-style: none; }

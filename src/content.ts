@@ -50,7 +50,11 @@ export const projects: Project[] = [
       },
       {
         title: 'My contribution',
-        body: 'Collected, cleaned, and integrated records with Python and C. Built ETL workflows, Tableau dashboards, and version-controlled preparation pipelines.',
+        body: 'Playwright and SQL pipeline for Duval County parcels at the JAX Rental Housing Project, with rent and sales analysis across four ZIP codes.',
+        link: {
+          href: 'https://jaxrentalhousingproject.domains.unf.edu/people/',
+          label: 'UNF project people page ↗',
+        },
       },
       {
         title: 'The result',
@@ -64,12 +68,12 @@ export const projects: Project[] = [
     kicker: '02 / PUBLISHED RESEARCH',
     meta: 'IJSRET',
     title: 'Fraud evolves.\nDetection should, too.',
-    summary:
-      'Exploring adaptive credit card fraud detection through machine learning and deep reinforcement learning.',
     visual: 'fraud',
+    summary:
+      'Uses SMOTE for class imbalance, benchmarks Logistic Regression, Random Forest, XGBoost, MLP, Isolation Forest, and Local Outlier Factor, then frames fraud detection as sequential decision-making with a Deep Q-Learning Network that outperformed standard classifiers on precision, recall, and F1.',
     action: {
       href: 'https://doi.org/10.5281/zenodo.17119185',
-      label: 'Read the research',
+      label: 'DOI 10.5281/zenodo.17119185',
     },
   },
   {
@@ -130,8 +134,8 @@ export const projects: Project[] = [
       {
         body: 'Extended the platform with API tokens, webhooks, agent-triggered forms, and audit trails. The platform remains an ongoing build.',
         link: {
-          href: 'https://www.linkedin.com/feed/update/urn:li:activity:7442289419396599809/',
-          label: 'Read my build notes ↗',
+          href: 'https://www.linkedin.com/posts/sai-rithwik-nooguri_ai-rag-aiengineering-activity-7442289419396599809-N77o',
+          label: 'Two-stage document RAG notes ↗',
         },
       },
     ],
@@ -150,14 +154,14 @@ export const projects: Project[] = [
       {
         title: 'Advanced AI & Machine Learning Models',
         body: 'A practitioner’s guide spanning neural networks, transformers, RAG, and reinforcement learning.',
-        link: { href: 'https://zenodo.org/records/21197092', label: 'Read the book ↗' },
+        link: { href: 'https://zenodo.org/records/21197092', label: 'Open-access PDF on Zenodo ↗' },
       },
       {
         title: 'Vectorless RAG',
-        body: 'My exploration of retrieval approaches for constrained environments.',
+        body: 'Redefining Retrieval-Augmented Generation: retrieval without embeddings, using symbolic cues, rule-based indexing, and sparse representations.',
         link: {
-          href: 'https://www.linkedin.com/feed/update/urn:li:activity:7441855809979908096/',
-          label: 'Read the discussion ↗',
+          href: 'https://www.linkedin.com/posts/sai-rithwik-nooguri_vectorless-retrieval-augmented-generation-activity-7441855809979908096-Iq8e',
+          label: 'Read the article ↗',
         },
       },
     ],
@@ -194,6 +198,13 @@ export const repositories: Repository[] = [
     tags: ['Python', 'PyTorch', 'Evals'],
   },
   {
+    name: 'healthcare-agent',
+    href: 'https://github.com/Nooguri13/healthcare-agent',
+    blurb:
+      'RAG over synthetic discharge summaries using Ollama (llama3.1:8b) and sentence-transformers, with Pydantic-validated SQLite extraction matching 36/36 fields, Hit@k retrieval evaluation, an MCP server, and pytest.',
+    tags: ['RAG', 'Ollama', 'Python'],
+  },
+  {
     name: 'adaptive-credit-card-fraud-detection',
     href: 'https://github.com/Nooguri13/adaptive-credit-card-fraud-detection',
     blurb:
@@ -226,15 +237,20 @@ export type Role = {
   company: string
   body: string
   tags: string[]
+  proof?: Link
 }
 
 export const roles: Role[] = [
   {
-    when: 'MAY 2025 · PRESENT',
-    title: 'Data Science Intern',
-    company: 'Jacksonville Rental Housing Project',
-    body: 'Building reliable datasets and repeatable ETL workflows to help researchers understand rental affordability.',
-    tags: ['Python', 'Tableau', 'ETL', 'Parquet'],
+    when: 'APR 2025 · MAY 2026',
+    title: 'Graduate Research Assistant',
+    company: 'JAX Rental Housing Project',
+    body: 'Northeast Florida Center for Community Initiatives, University of North Florida. Playwright and SQL pipeline for Duval County parcels, 20% faster data preparation, and rent and sales analysis across four ZIP codes.',
+    tags: ['Playwright', 'SQL'],
+    proof: {
+      href: 'https://jaxrentalhousingproject.domains.unf.edu/people/',
+      label: 'UNF project people page',
+    },
   },
   {
     when: 'AUG · DEC 2025',
@@ -254,8 +270,8 @@ export const roles: Role[] = [
     when: 'SEP 2021 · NOV 2023',
     title: 'Data Scientist',
     company: 'Kundan Jewellers and Exporters',
-    body: 'Built recurring data-processing pipelines, SQL validation checks, and dashboards to support reporting and quarterly planning.',
-    tags: ['Python', 'SQL', 'Power BI'],
+    body: 'Python and SQL validation checks on Oracle payroll, sales, and inventory data, cutting data issues by 25%.',
+    tags: ['Python', 'SQL'],
   },
 ]
 
@@ -548,6 +564,7 @@ const categoryById: Record<string, Exclude<WorkCategory, 'All'>> = {
   'ai-engineering-studio': 'AI & LLMs',
   'ml-eval-bench': 'ML & Research',
   'adaptive-credit-card-fraud-detection': 'ML & Research',
+  'healthcare-agent': 'AI & LLMs',
 }
 
 export function categoryOf(id: string): Exclude<WorkCategory, 'All'> {
@@ -563,34 +580,145 @@ export const projectStack: Record<string, string> = {
   writing: 'Essays and a practitioner’s guide',
 }
 
-export const publications = [
+export type Publication = {
+  id: string
+  kind: string
+  title: string
+  venue?: string
+  summary: string
+  links: Link[]
+}
+
+export const publications: Publication[] = [
+  {
+    id: 'fraud-paper',
+    kind: 'Paper',
+    title: 'Adaptive Credit Card Fraud Detection Using Machine Learning and Deep Reinforcement Learning',
+    venue:
+      'International Journal of Scientific Research & Engineering Trends (IJSRET), Vol. 11, Issue 4, July–Aug 2025 (posted Sept 15, 2025). ISSN 2395-566X. University of North Florida. Sole author.',
+    summary:
+      'Uses SMOTE for class imbalance, benchmarks Logistic Regression, Random Forest, XGBoost, MLP, Isolation Forest, and Local Outlier Factor, then frames fraud detection as sequential decision-making with a Deep Q-Learning Network that outperformed standard classifiers on precision, recall, and F1.',
+    links: [
+      { href: 'https://doi.org/10.5281/zenodo.17119185', label: 'DOI 10.5281/zenodo.17119185' },
+      {
+        href: 'https://ijsret.com/2025/09/15/adaptive-credit-card-fraud-detection-using-machine-learning-and-deep-reinforcement-learning_699/',
+        label: 'IJSRET article',
+      },
+      { href: 'https://ijsret.com/wp-content/uploads/IJSRET_V11_issue4_292.pdf', label: 'PDF' },
+      { href: 'https://github.com/Nooguri13/adaptive-credit-card-fraud-detection', label: 'Code' },
+    ],
+  },
+  {
+    id: 'llm-survey',
+    kind: 'Paper',
+    title:
+      'From Words to Intelligence: A Comprehensive Survey of Large Language Models and Their Transformative Role in Natural Language Processing',
+    venue: 'IJSRET, Vol. 12, Issue 2, Mar–Apr 2026 (posted Apr 17, 2026). ISSN 2395-566X. Sole author.',
+    summary:
+      'Traces NLP from rule-based and statistical methods to Transformers (BERT, GPT-3, T5, LLaMA, GPT-4), covering pre-training, LoRA fine-tuning, RLHF alignment, GLUE/SuperGLUE/MMLU benchmarks, hallucination, bias, and explainability, and applications across healthcare, education, law, and code.',
+    links: [
+      { href: 'https://doi.org/10.5281/zenodo.19630886', label: 'DOI 10.5281/zenodo.19630886' },
+      {
+        href: 'https://ijsret.com/2026/04/17/from-words-to-intelligence-a-comprehensive-survey-of-large-language-models-and-their-transformative-role-in-natural-language-processing/',
+        label: 'IJSRET article',
+      },
+      { href: 'https://ijsret.com/wp-content/uploads/IJSRET_V12_issue2_427.pdf', label: 'PDF' },
+    ],
+  },
   {
     id: 'book',
-    kind: 'Book',
-    title: 'Advanced AI & Machine Learning Models',
-    summary: 'A practitioner’s guide spanning neural networks, transformers, RAG, and reinforcement learning.',
-    href: 'https://zenodo.org/records/21197092',
-    label: 'Read the book',
+    kind: 'Book · July 2026',
+    title:
+      "The Practitioner's Book of Advanced AI and Machine Learning Models: From Representation Learning to Foundation Models",
+    venue: '16 chapters. 161 pages print / 146 pages Kindle. ISBN-13 979-8185815533.',
+    summary:
+      'Runs from neural network foundations to transformers, LLMs, LoRA fine-tuning, RAG, diffusion models, graph neural networks, reinforcement learning, and tabular foundation models, ending with a foreclosure-risk case study. Includes runnable PyTorch code, exercises, and a glossary in every chapter.',
+    links: [
+      { href: 'https://zenodo.org/records/21197092', label: 'Free open-access PDF · DOI 10.5281/zenodo.21197092' },
+      { href: 'https://www.amazon.com/Practitioners-Advanced-Machine-Learning-Models/dp/B0H82QFQMS', label: 'Amazon hardcover' },
+      {
+        href: 'https://www.amazon.com/Practitioners-Advanced-Machine-Learning-Models-ebook/dp/B0H82563G9',
+        label: 'Amazon Kindle',
+      },
+    ],
+  },
+  {
+    id: 'spinnaker',
+    kind: 'Op-ed · Nov 5, 2025',
+    title: 'OPINION: AI is reshaping the job market. Students need to catch up.',
+    venue: 'UNF Spinnaker',
+    summary:
+      'Argues AI is transforming roles rather than merely eliminating them, and calls for AI literacy and ethics across every major.',
+    links: [
+      {
+        href: 'https://unfspinnaker.com/112460/opinions/opinion-ai-is-reshaping-the-job-market-students-need-to-catch-up/',
+        label: 'Read the op-ed',
+      },
+      { href: 'https://unfspinnaker.com/staff_name/sai-rithwik-nooguri/', label: 'Author page' },
+    ],
   },
   {
     id: 'vectorless',
-    kind: 'Article',
-    title: 'Vectorless RAG',
-    summary: 'An exploration of retrieval approaches for constrained environments.',
-    href: 'https://www.linkedin.com/feed/update/urn:li:activity:7441855809979908096/',
-    label: 'Read the discussion',
+    kind: 'Article · Mar 23, 2026',
+    title: 'Redefining Retrieval-Augmented Generation (RAG): Moving Beyond Dense Vectors',
+    summary:
+      'Retrieval without embeddings, using symbolic cues, rule-based indexing, and sparse representations for lower latency and clearer sourcing.',
+    links: [
+      {
+        href: 'https://www.linkedin.com/posts/sai-rithwik-nooguri_vectorless-retrieval-augmented-generation-activity-7441855809979908096-Iq8e',
+        label: 'Read on LinkedIn',
+      },
+    ],
   },
   {
-    id: 'paper',
-    kind: 'Paper',
-    title: 'Adaptive credit card fraud detection',
-    summary:
-      'Machine learning and deep reinforcement learning for fraud that changes over time. Published with IJSRET.',
-    href: 'https://doi.org/10.5281/zenodo.17119185',
-    label: 'Read the paper',
-    code: 'https://github.com/Nooguri13/adaptive-credit-card-fraud-detection',
+    id: 'two-stage-rag',
+    kind: 'Architecture note',
+    title: 'Two-stage document RAG platform',
+    summary: 'Build notes on a two-stage document RAG architecture.',
+    links: [
+      {
+        href: 'https://www.linkedin.com/posts/sai-rithwik-nooguri_ai-rag-aiengineering-activity-7442289419396599809-N77o',
+        label: 'Read on LinkedIn',
+      },
+    ],
   },
-] as const
+  {
+    id: 'pageindex',
+    kind: 'Architecture note',
+    title: 'PageIndex reasoning-based retrieval',
+    summary: 'Notes on PageIndex, a reasoning-based retrieval approach.',
+    links: [
+      {
+        href: 'https://www.linkedin.com/posts/sai-rithwik-nooguri_introducing-pageindex-a-new-reasoning-based-activity-7434647303333875713-XgS6',
+        label: 'Read on LinkedIn',
+      },
+    ],
+  },
+]
+
+export const honors: { title: string; when: string; body: string; href: string; label: string }[] = [
+  {
+    title: 'UNF HIAC Honorary Member',
+    when: '2026–2027',
+    body: 'Named Honorary Member by the UNF Health Informatics Student Group.',
+    href: 'https://www.linkedin.com/posts/unf-hiac_unf-hiac-healthinformatics-activity-7484996729294069760-LnBH',
+    label: 'View the announcement',
+  },
+  {
+    title: 'AI and Workforce Implications',
+    when: 'NEFL RIMS / UNF / Aon Education Session',
+    body: 'Community education session on AI and workforce implications.',
+    href: 'https://www.linkedin.com/posts/sai-rithwik-nooguri_ai-workforce-riskmanagement-activity-7423094966048169984-_ef3',
+    label: 'View the session note',
+  },
+]
+
+export const degree = {
+  school: 'University of North Florida',
+  title: 'Master of Science in Computing and Information Sciences (Data Science)',
+  href: 'https://www.linkedin.com/posts/sai-rithwik-nooguri_just-received-my-diploma-from-university-activity-7463623757740535809-TrGg',
+  label: 'View the diploma note',
+}
 
 export const orbitSkills = [
   'Python',

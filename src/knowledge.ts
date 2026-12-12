@@ -1,6 +1,8 @@
 import {
   credentialCount,
+  degree,
   email,
+  honors,
   phoneDisplay,
   projects,
   publications,
@@ -9,7 +11,22 @@ import {
 } from './content'
 
 export function whoami() {
-  return 'Sai Rithwik Nooguri — AI engineer and data scientist. MS in Data Science at the University of North Florida. Based in the United States and open to opportunities.'
+  return `Sai Rithwik Nooguri — AI engineer and data scientist. ${degree.title}, ${degree.school}. Based in the United States and open to opportunities.`
+}
+
+export function papersBrief() {
+  return publications
+    .map((item) => `${item.kind}: ${item.title}. ${item.venue ?? ''} ${item.summary} Sources: ${item.links.map((link) => link.href).join(' ')}`)
+    .join('\n')
+}
+
+export function bookBrief() {
+  const book = publications.find((item) => item.id === 'book')
+  return book ? `${book.title}. ${book.venue ?? ''} ${book.summary} ${book.links.map((link) => `${link.label}: ${link.href}`).join(' ')}` : ''
+}
+
+export function honorsBrief() {
+  return honors.map((item) => `${item.when}: ${item.title}. ${item.body} ${item.href}`).join('\n')
 }
 
 export function experienceBrief() {
@@ -35,10 +52,19 @@ export function answerQuestion(query: string) {
   if (/contact|email|phone|reach|hire|call/.test(q)) {
     return { title: 'How to contact Sai', body: `${contactBrief()} He is open to AI engineering, data science, analytics, and research roles.` }
   }
-  if (/degree|unf|university|master|education|florida/.test(q)) {
+  if (/honor|hiac|rims|fellow|community/.test(q)) {
+    return { title: 'Honors and community', body: honorsBrief() }
+  }
+  if (/paper|doi|ijsret|journal|publication/.test(q)) {
+    return { title: 'Published papers', body: papersBrief() }
+  }
+  if (/book|zenodo|kindle|hardcover|practitioner/.test(q)) {
+    return { title: 'Book', body: bookBrief() }
+  }
+  if (/degree|unf|university|master|education|diploma|florida/.test(q)) {
     return {
       title: 'Education',
-      body: 'MS in Data Science, University of North Florida. He also writes about the human side of AI, including a Spinnaker opinion on AI and the job market.',
+      body: `${degree.title}, ${degree.school}. ${degree.href} He also wrote a UNF Spinnaker op-ed on AI and the job market.`,
     }
   }
   if (/cert|credential|anthropic|aws|databricks|mongodb|citi/.test(q)) {
@@ -60,7 +86,7 @@ export function answerQuestion(query: string) {
     }
   }
   if (/project|rag|fraud|housing|atlas|portfolio|work/.test(q)) {
-    return { title: 'Selected work', body: `${projectBrief()}\n\nWriting: ${publications.map((item) => item.title).join('; ')}.` }
+    return { title: 'Selected work', body: `${projectBrief()}\n\n${papersBrief()}` }
   }
   const tokens = q.split(/[^a-z0-9+#.]+/).filter((token) => token.length > 2)
   const haystack = `${projectBrief()}\n${experienceBrief()}\n${skillBrief()}\n${contactBrief()}`

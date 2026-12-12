@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   credentialCount,
+  degree,
   email,
+  honors,
   phoneDisplay,
   phoneHref,
   profiles,
   projects,
+  publications,
   roles,
   skillGroups,
 } from '../content'
-import { answerQuestion, contactBrief, experienceBrief, projectBrief, skillBrief, whoami } from '../knowledge'
+import { answerQuestion, bookBrief, contactBrief, experienceBrief, honorsBrief, papersBrief, projectBrief, skillBrief, whoami } from '../knowledge'
 import { sceneModes, useStudio, type SceneMode } from '../studio'
 import { useMotion } from '../motion'
 import { ExternalLink } from './ExternalLink'
@@ -36,7 +39,8 @@ export function CommandPalette() {
     const list: { id: string; label: string; hint: string; run: () => void }[] = [
       { id: 'home', label: 'Go to home', hint: 'Section', run: jump('#home') },
       { id: 'work', label: 'Go to work', hint: 'Section', run: jump('#work') },
-      { id: 'writing', label: 'Go to writing', hint: 'Section', run: jump('#writing') },
+      { id: 'writing', label: 'Go to publications', hint: 'Section', run: jump('#writing') },
+      { id: 'honors', label: 'Go to honors', hint: 'Section', run: jump('#honors') },
       { id: 'experience', label: 'Go to experience', hint: 'Section', run: jump('#experience') },
       { id: 'about', label: 'Go to about', hint: 'Section', run: jump('#about') },
       { id: 'skills', label: 'Go to skills', hint: 'Section', run: jump('#skills') },
@@ -130,7 +134,7 @@ export function AssistantDrawer() {
   const [question, setQuestion] = useState('')
   const [log, setLog] = useState<{ q: string; title: string; body: string }[]>([])
   if (!studio.assistant) return null
-  const chips = ['Top AI/ML projects', 'Work experience summary', 'Core tech stack', 'How to contact Sai', 'UNF degree']
+  const chips = ['Published papers', 'The book', 'Honors', 'UNF degree', 'Work experience summary', 'How to contact Sai']
   function ask(text: string) {
     const result = answerQuestion(text)
     setLog((current) => [...current, { q: text, ...result }])
@@ -187,12 +191,15 @@ export function TerminalModal() {
   function run(raw: string) {
     const [command, arg] = raw.trim().toLowerCase().split(/\s+/)
     const reply: Record<string, string> = {
-      help: 'help, whoami, projects, experience, skills, certs, contact, 3d [globe|constellation|terrain], resume, clear',
+      help: 'help, whoami, projects, experience, skills, certs, papers, book, honors, contact, 3d [globe|constellation|terrain], resume, clear',
       whoami: whoami(),
       projects: projectBrief(),
       experience: experienceBrief(),
       skills: skillBrief(),
       certs: `${credentialCount} credentials on file. Open the skills section to search them.`,
+      papers: papersBrief(),
+      book: bookBrief(),
+      honors: honorsBrief(),
       contact: contactBrief(),
       resume: 'Opening the resume.',
       clear: '',
@@ -264,7 +271,23 @@ export function ResumeModal() {
           </p>
           <p>{profiles.github} · {profiles.linkedin}</p>
           <h3>Education</h3>
-          <p>MS in Data Science · University of North Florida</p>
+          <p>{degree.title} · {degree.school}</p>
+          <p><a href={degree.href}>{degree.label}</a></p>
+          <h3>Publications</h3>
+          {publications.map((item) => (
+            <p key={item.id}>
+              <strong>{item.title}</strong>
+              {item.venue ? ` — ${item.venue}` : ''}
+              <br />
+              {item.links.map((link) => (
+                <a key={link.href} href={link.href}>{link.label}. </a>
+              ))}
+            </p>
+          ))}
+          <h3>Honors</h3>
+          {honors.map((item) => (
+            <p key={item.href}><strong>{item.title}</strong> · {item.when}<br /><a href={item.href}>{item.label}</a></p>
+          ))}
           <h3>Experience</h3>
           {roles.map((role) => (
             <p key={role.company}><strong>{role.title}</strong>, {role.company} · {role.when}<br />{role.body}</p>

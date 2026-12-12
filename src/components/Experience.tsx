@@ -1,4 +1,5 @@
 import { roles } from '../content'
+import { ExternalLink } from './ExternalLink'
 
 export function Experience() {
   return (
@@ -19,6 +20,11 @@ export function Experience() {
               <h3>{role.title}</h3>
               <p className="company">{role.company}</p>
               <p>{role.body}</p>
+              {role.proof && (
+                <ExternalLink className="text-link" href={role.proof.href}>
+                  {role.proof.label} ↗
+                </ExternalLink>
+              )}
               <div className="tags">
                 {role.tags.map((tag) => (
                   <span key={tag}>{tag}</span>
