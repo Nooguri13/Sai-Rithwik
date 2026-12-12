@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ExternalLink } from './ExternalLink'
+import { Icon } from './Icons'
 
 const ATLAS = 'https://nooguri13.github.io/us-county-atlas/'
 
@@ -100,16 +101,6 @@ export function Playground() {
 
   return (
     <section className="section lab" id="lab">
-      <div className="section-heading">
-        <p className="eyebrow">INTERACTIVE ML LAB</p>
-        <h2>
-          Try the ideas.
-          <br />
-          <span>Nothing leaves the browser.</span>
-        </h2>
-        <p>Two sandboxes illustrate retrieval and fraud-threshold tradeoffs. They are teaching tools, not live models.</p>
-      </div>
-
       <article className="lab-card">
         <header>
           <h3>Vector vs. vectorless RAG</h3>
@@ -155,7 +146,7 @@ export function Playground() {
             </div>
             <p className="cite">Illustrative only. Not a timed benchmark.</p>
             <ExternalLink href="https://www.linkedin.com/posts/sai-rithwik-nooguri_vectorless-retrieval-augmented-generation-activity-7441855809979908096-Iq8e">
-              Read the Vectorless RAG note ↗
+              Read the Vectorless RAG note <Icon name="arrow-up-right" />
             </ExternalLink>
           </aside>
         </div>
@@ -198,8 +189,12 @@ export function Playground() {
             <Metric name="Recall" value={fraud.recall} />
             <Metric name="F1" value={fraud.f1} />
             <p className="cite">Illustrative simulation of the paper’s concepts, not the published scores.</p>
-            <ExternalLink href="https://doi.org/10.5281/zenodo.17119185">IJSRET DOI ↗</ExternalLink>
-            <ExternalLink href="https://github.com/Nooguri13/adaptive-credit-card-fraud-detection">GitHub repo ↗</ExternalLink>
+            <ExternalLink href="https://doi.org/10.5281/zenodo.17119185">IJSRET DOI <Icon name="arrow-up-right" /></ExternalLink>
+            <ExternalLink className="icon-label" href="https://github.com/Nooguri13/adaptive-credit-card-fraud-detection">
+              <Icon name="github" />
+              GitHub repo
+              <Icon name="arrow-up-right" />
+            </ExternalLink>
           </div>
         </div>
       </article>

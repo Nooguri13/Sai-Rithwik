@@ -1,7 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { specialties } from '../content'
+import { enquiryForm, specialties } from '../content'
 import { useMotion } from '../motion'
+import { RouteLink } from '../router'
 import { sceneModes, useStudio } from '../studio'
+import { ExternalLink } from './ExternalLink'
+import { Icon } from './Icons'
 
 const Globe = lazy(() => import('./Globe').then((module) => ({ default: module.Globe })))
 
@@ -122,15 +125,17 @@ export function Hero() {
             And ambitious ideas into things that work.
           </p>
           <div className="hero-actions">
-            <a className="button lime magnetic" href="#work">
-              Explore my work <span aria-hidden="true">↘</span>
-            </a>
+            <ExternalLink className="button lime magnetic tight" href={enquiryForm}>
+              <Icon name="form" />
+              Enquiry now
+            </ExternalLink>
             <button type="button" className="text-link" onClick={() => studio.setResume(true)}>
               Resume
             </button>
-            <a className="text-link" href="#contact">
-              Let&apos;s build together <span aria-hidden="true">↗</span>
-            </a>
+            <RouteLink to="projects" className="text-link icon-label">
+              Explore projects
+              <Icon name="arrow-up-right" />
+            </RouteLink>
           </div>
         </div>
         <div
@@ -235,7 +240,10 @@ export function Hero() {
               <span aria-hidden="true">✳</span> AI ENGINEER
             </div>
             <div className="float-label label-data">
-              <span aria-hidden="true">↗</span> DATA → IMPACT
+              <span aria-hidden="true">
+                <Icon name="arrow-up-right" />
+              </span>
+              DATA <Icon name="arrow-right" /> IMPACT
             </div>
           </div>
           <div className="scene-hud scene-hud-top">
@@ -260,7 +268,13 @@ export function Hero() {
       </div>
       <div className="hero-footer">
         <span>UNITED STATES</span>
-        <a href="#work">SCROLL TO DISCOVER ↓</a>
+        <button
+          type="button"
+          className="icon-label scroll-discover"
+          onClick={() => document.getElementById('highlights')?.scrollIntoView({ behavior: 'smooth' })}
+        >
+          SCROLL TO DISCOVER <Icon name="arrow-down" />
+        </button>
       </div>
     </section>
   )

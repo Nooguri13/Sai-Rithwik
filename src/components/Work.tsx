@@ -5,6 +5,7 @@ import { categoryOf, credentialCount, impact, projectStack, projects, repositori
 import { useMotion } from '../motion'
 import { useStudio } from '../studio'
 import { ExternalLink } from './ExternalLink'
+import { Icon } from './Icons'
 import { Tilt } from './Tilt'
 
 function Title({ text }: { text: string }) {
@@ -21,19 +22,52 @@ function Title({ text }: { text: string }) {
   )
 }
 
+function FlowArrow() {
+  return (
+    <i aria-hidden="true">
+      <Icon name="arrow-right" />
+    </i>
+  )
+}
+
 function Visual({ project }: { project: Project }) {
+  if (project.visual === 'dssg') {
+    return (
+      <div className="project-visual dssg">
+        <div className="viz-header">
+          <span>FL-DSSG / ISO 37120</span>
+          <span>#AI4DSSG-006</span>
+        </div>
+        <div className="pipeline">
+          <span>Public data</span>
+          <FlowArrow />
+          <span>OSEMN</span>
+          <FlowArrow />
+          <span>Tableau</span>
+        </div>
+        <div className="big-number">
+          13
+          <small>peer U.S. metros</small>
+        </div>
+        <span className="visual-caption">PYTHON · SQL · TABLEAU · MYSIDEWALK</span>
+      </div>
+    )
+  }
+
   if (project.visual === 'housing') {
     return (
       <div className="project-visual housing">
         <div className="viz-header">
           <span>JACKSONVILLE / RENTAL AFFORDABILITY</span>
-          <span>DATA → CLARITY</span>
+          <span>
+            DATA <Icon name="arrow-right" /> CLARITY
+          </span>
         </div>
         <div className="pipeline">
           <span>Raw data</span>
-          <i>→</i>
+          <FlowArrow />
           <span>Clean & validate</span>
-          <i>→</i>
+          <FlowArrow />
           <span>Insights</span>
         </div>
         <div className="big-number">
@@ -83,7 +117,9 @@ function Visual({ project }: { project: Project }) {
       <div className="project-visual churn">
         <div className="viz-header">
           <span>GKB LAB / CUSTOMER INTELLIGENCE</span>
-          <span>ML → BUSINESS</span>
+          <span>
+            ML <Icon name="arrow-right" /> BUSINESS
+          </span>
         </div>
         <div className="churn-number">
           40<span>%</span>
@@ -91,9 +127,9 @@ function Visual({ project }: { project: Project }) {
         <p className="churn-caption">less manual reporting</p>
         <div className="flow-labels">
           <span>SQL</span>
-          <i>→</i>
+          <FlowArrow />
           <span>Azure ML</span>
-          <i>→</i>
+          <FlowArrow />
           <span>Power BI</span>
         </div>
       </div>
@@ -116,7 +152,7 @@ function Visual({ project }: { project: Project }) {
           <span>Resume</span>
           <i>+</i>
           <span>Job description</span>
-          <i>→</i>
+          <FlowArrow />
           <span>Tailored draft</span>
         </div>
       </div>
@@ -137,9 +173,9 @@ function Visual({ project }: { project: Project }) {
         </div>
         <div className="flow-labels">
           <span>Documents</span>
-          <i>→</i>
+          <FlowArrow />
           <span>Retrieve + rerank</span>
-          <i>→</i>
+          <FlowArrow />
           <span>Cited answers</span>
         </div>
       </div>
@@ -203,15 +239,6 @@ export function Work() {
 
   return (
     <section className="section work" id="work">
-      <div className="section-heading">
-        <p className="eyebrow">01 / SELECTED WORK</p>
-        <h2>
-          Built with curiosity.
-          <br />
-          <span>Backed by purpose.</span>
-        </h2>
-        <p>From housing affordability to adaptive fraud detection · work that connects technical depth with a practical problem.</p>
-      </div>
       <div className="work-tools">
         <div className="pills" role="group" aria-label="Project categories">
           {workCategories.map((item) => (
@@ -241,7 +268,7 @@ export function Work() {
               <Title text={project.title} />
               <p>{project.summary}</p>
               <button type="button" className="project-link" onClick={() => studio.setProjectId(project.id)}>
-                Open case study <span aria-hidden="true">↗</span>
+                Open case study <Icon name="arrow-up-right" />
               </button>
               {project.blocks && (
                 <details>
@@ -253,7 +280,11 @@ export function Work() {
                       <div key={block.title ?? block.body}>
                         {block.title && <h4>{block.title}</h4>}
                         <p>{block.body}</p>
-                        {block.link && <ExternalLink href={block.link.href}>{block.link.label}</ExternalLink>}
+                        {block.link && (
+                          <ExternalLink href={block.link.href}>
+                            {block.link.label} <Icon name="arrow-up-right" />
+                          </ExternalLink>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -261,7 +292,7 @@ export function Work() {
               )}
               {project.action && (
                 <ExternalLink className="project-link" href={project.action.href}>
-                  {project.action.label} <span aria-hidden="true">↗</span>
+                  {project.action.label} <Icon name="arrow-up-right" />
                 </ExternalLink>
               )}
             </div>
@@ -286,7 +317,7 @@ export function Work() {
                 ))}
               </div>
               <ExternalLink href={repo.href}>
-                View repository <span aria-hidden="true">↗</span>
+                View repository <Icon name="arrow-up-right" />
               </ExternalLink>
               {repo.name === 'us-county-atlas' && (
                 <button type="button" className="project-link" onClick={() => { setAtlasReady(false); setAtlasOpen(true) }}>
@@ -302,7 +333,9 @@ export function Work() {
           <div className="atlas-modal" role="dialog" aria-modal="true" aria-label="US County Atlas preview" onClick={(event) => event.stopPropagation()}>
             <header>
               <h2>US County Atlas</h2>
-              <a href={atlasUrl} target="_blank" rel="noopener noreferrer">Open full screen ↗</a>
+              <a href={atlasUrl} target="_blank" rel="noopener noreferrer">
+                Open full screen <Icon name="arrow-up-right" />
+              </a>
               <button type="button" className="icon-btn" onClick={() => setAtlasOpen(false)}>Close</button>
             </header>
             {!atlasReady && <p className="cite">Loading the live atlas…</p>}
@@ -352,13 +385,13 @@ function CountUp({ value, suffix = '' }: { value: number; suffix?: string }) {
   )
 }
 
-export function Impact() {
+export function Impact({ part = 'all' }: { part?: 'numbers' | 'github' | 'all' }) {
   const { github } = useStudio()
   return (
-    <section className="impact" aria-label="Outcomes">
+    <section className="impact" aria-label={part === 'github' ? 'GitHub' : 'Outcomes'}>
       <div className="section-inner">
-        <p className="eyebrow">GOOD ENGINEERING SHOWS UP IN THE OUTCOME.</p>
-        <div className="impact-grid">
+        {part !== 'github' && <p className="eyebrow">GOOD ENGINEERING SHOWS UP IN THE OUTCOME.</p>}
+        {part !== 'github' && <div className="impact-grid">
           {impact.map((item) => (
             <div key={item.label}>
               <CountUp value={Number(item.value)} suffix="%" />
@@ -376,8 +409,8 @@ export function Impact() {
             <p>Public repositories</p>
             <small>{github.live ? 'Live from GitHub' : 'Saved count if GitHub is busy'}</small>
           </div>
-        </div>
-        <div className="github-panel">
+        </div>}
+        {part !== 'numbers' && <div className="github-panel">
           <p>
             {github.live ? 'Live GitHub' : 'GitHub snapshot'} · {github.followers} followers · {github.languages.join(' · ') || 'Python · TypeScript'}
           </p>
@@ -391,7 +424,7 @@ export function Impact() {
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
       </div>
     </section>
   )

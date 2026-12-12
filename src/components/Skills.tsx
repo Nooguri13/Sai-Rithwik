@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { flatCredentials, profiles, skillGroups } from '../content'
 import { ExternalLink } from './ExternalLink'
+import { Icon } from './Icons'
 import { SkillSphere } from './SkillSphere'
 
 function CredentialCard({
@@ -22,7 +23,7 @@ function CredentialCard({
       <h4>{title}</h4>
       <p>{when}</p>
       <ExternalLink href={href}>
-        {linkLabel} <span aria-hidden="true">↗</span>
+        {linkLabel} <Icon name="arrow-up-right" />
       </ExternalLink>
     </article>
   )
@@ -70,8 +71,10 @@ export function Skills() {
             <p className="eyebrow">ALWAYS LEARNING</p>
             <h3>Credentials that keep me building.</h3>
           </div>
-          <ExternalLink className="text-link" href={profiles.credentials}>
-            LinkedIn credentials ↗
+          <ExternalLink className="text-link icon-label" href={profiles.credentials}>
+            <Icon name="linkedin" />
+            LinkedIn credentials
+            <Icon name="arrow-up-right" />
           </ExternalLink>
         </div>
         <div className="work-tools">
