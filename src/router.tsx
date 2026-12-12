@@ -11,6 +11,25 @@ const titles: Record<Route, string> = {
   contact: 'Contact · Sai Rithwik Nooguri',
 }
 
+const descriptions: Record<Route, string> = {
+  home: 'Sai Rithwik Nooguri, AI Engineer and Data Scientist in Jacksonville, FL. M.S. Data Science at the University of North Florida, FL-DSSG #AI4DSSG-006 with Dr. Karthikeyan Umapathy, and author of The Practitioner’s Book of Advanced AI and Machine Learning Models.',
+  projects: 'Projects by Sai Rithwik Nooguri: FL-DSSG Jacksonville benchmarking, the UNF JAX Rental Housing pipeline, credit-card fraud detection, churn modeling, and a document RAG platform.',
+  research: 'Research by Sai Rithwik Nooguri: two IJSRET papers with DOIs, The Practitioner’s Book of Advanced AI and Machine Learning Models (ISBN 979-8185815533), and a UNF Spinnaker op-ed.',
+  experience: 'Experience of Sai Rithwik Nooguri: UNF JAX Rental Housing GRA, FL-DSSG with Dr. Karthikeyan Umapathy, UNF HIAC Honorary Member, and an M.S. in Data Science from the University of North Florida.',
+  lab: 'ML Lab by Sai Rithwik Nooguri: an in-browser sketch of vector and vectorless retrieval, and a fraud-detection threshold sandbox inspired by his 2025 IJSRET paper.',
+  contact: 'Contact Sai Rithwik Nooguri, AI Engineer and Data Scientist. Email rithwiknuguri13@gmail.com, call +1 (904) 535-9707, or use the permanent enquiry form.',
+}
+
+function setDescription(content: string) {
+  let meta = document.querySelector('meta[name="description"]')
+  if (!meta) {
+    meta = document.createElement('meta')
+    meta.setAttribute('name', 'description')
+    document.head.appendChild(meta)
+  }
+  meta.setAttribute('content', content)
+}
+
 const legacy: Record<string, Route> = {
   home: 'home',
   work: 'projects',
@@ -67,6 +86,7 @@ export function RouteProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.title = titles[route]
+    setDescription(descriptions[route])
   }, [route])
 
   return <RouteContext.Provider value={route}>{children}</RouteContext.Provider>

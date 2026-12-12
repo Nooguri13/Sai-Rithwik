@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ensureLocalEngine, hasWebGPU, progressPercent, selectedLocalModelId, stopLocalGeneration, streamCreativeAnswer } from '../localLlm'
 import {
   credentialCount,
   degree,
@@ -147,48 +148,188 @@ export function CommandPalette() {
   )
 }
 
+type AnswerMode = 'instant' | 'creative'
+
+type ChatEntry = {
+  id: number
+  q: string
+  title: string
+  body: string
+}
+
 export function AssistantDrawer() {
   const studio = useStudio()
   const [question, setQuestion] = useState('')
-  const [log, setLog] = useState<{ q: string; title: string; body: string }[]>([])
+  const [log, setLog] = useState<ChatEntry[]>([])
+  const [mode, setMode] = useState<AnswerMode>('instant')
+  const [note, setNote] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [progressText, setProgressText] = useState('')
+  const logRef = useRef<HTMLDivElement>(null)
+  const generation = useRef(0)
+
+  useEffect(() => {
+    const node = logRef.current
+    if (!node) return
+    const last = node.querySelector('article:last-child')
+    if (!last) return
+    const streaming = busy && last.querySelector('h3')?.textContent === 'Creative AI'
+    if (streaming) {
+      node.scrollTop = node.scrollHeight
+      return
+    }
+    const top = last.getBoundingClientRect().top - node.getBoundingClientRect().top + node.scrollTop
+    node.scrollTop = Math.max(0, top)
+  }, [log, busy, studio.assistant])
+
+  useEffect(() => {
+    if (!studio.assistant) void stopLocalGeneration()
+  }, [studio.assistant])
+
   if (!studio.assistant) return null
   const chips = ['Published papers', 'The book', 'FL-DSSG', 'Honors', 'UNF degree', 'Work experience summary', 'How to contact Sai']
-  function ask(text: string) {
+  const modelLabel = selectedLocalModelId()
+
+  function writeInstant(id: number, text: string) {
     const result = answerQuestion(text)
-    setLog((current) => [...current, { q: text, ...result }])
-    setQuestion('')
+    setLog((current) => {
+      const exists = current.some((entry) => entry.id === id)
+      const next = { id, q: text, title: result.title, body: result.body }
+      return exists ? current.map((entry) => (entry.id === id ? next : entry)) : [...current, next]
+    })
   }
+
+  function chooseInstant() {
+    generation.current += 1
+    setMode('instant')
+    setBusy(false)
+    void stopLocalGeneration()
+  }
+
+  async function enableCreative() {
+    if (!hasWebGPU()) {
+      setMode('instant')
+      setNote('This browser doesn’t have WebGPU, so Instant Mode is answering from Sai’s verified portfolio.')
+      return
+    }
+    setMode('creative')
+    setNote(null)
+    if (ready || loading) return
+    setLoading(true)
+    setProgress(0)
+    setProgressText('Preparing the local model…')
+    try {
+      await ensureLocalEngine((report) => {
+        setProgress(progressPercent(report.progress))
+        setProgressText(report.text)
+      })
+      setReady(true)
+      setProgress(100)
+      setProgressText('Ready. The model is cached in this browser.')
+    } catch {
+      setMode('instant')
+      setReady(false)
+      setNote('The local model couldn’t load in this browser, so Instant Mode is answering from Sai’s verified portfolio.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function ask(text: string) {
+    const trimmed = text.trim()
+    if (!trimmed || busy) return
+    const id = generation.current + 1
+    generation.current = id
+    setQuestion('')
+    if (mode !== 'creative') {
+      writeInstant(id, trimmed)
+      return
+    }
+    setBusy(true)
+    setLog((current) => [...current, { id, q: trimmed, title: 'Creative AI', body: '' }])
+    try {
+      await streamCreativeAnswer(
+        trimmed,
+        (body) => {
+          if (generation.current !== id) return
+          setLog((current) => current.map((entry) => (entry.id === id ? { ...entry, body } : entry)))
+        },
+        (report) => {
+          if (generation.current !== id) return
+          setLoading(true)
+          setProgress(progressPercent(report.progress))
+          setProgressText(report.text)
+        },
+      )
+      if (generation.current === id) {
+        setReady(true)
+        setLoading(false)
+      }
+    } catch {
+      if (generation.current !== id) return
+      setMode('instant')
+      setLoading(false)
+      setNote('The local model stopped, so this answer fell back to Instant Mode.')
+      writeInstant(id, trimmed)
+    } finally {
+      if (generation.current === id) setBusy(false)
+    }
+  }
+
   return (
     <div className="overlay align-end" role="presentation" onClick={() => studio.setAssistant(false)}>
       <aside className="drawer" role="dialog" aria-modal="true" aria-label="Ask about Sai" onClick={(event) => event.stopPropagation()}>
         <header>
-          <p className="eyebrow">PORTFOLIO ASSISTANT</p>
-          <h2>Ask about Sai</h2>
+          <div className="drawer-title">
+            <p className="eyebrow">PORTFOLIO ASSISTANT</p>
+            <h2>Ask about Sai</h2>
+          </div>
           <button type="button" className="icon-btn" onClick={() => studio.setAssistant(false)} aria-label="Close assistant">Close</button>
         </header>
+        <div className="llm-switch" role="group" aria-label="Answer mode">
+          <button type="button" aria-pressed={mode === 'instant'} onClick={chooseInstant}>Instant Mode</button>
+          <button type="button" aria-pressed={mode === 'creative'} onClick={() => void enableCreative()}>Creative AI (Local LLM)</button>
+        </div>
+        {note && <p className="llm-note">{note}</p>}
+        {mode === 'creative' && ready && !loading && (
+          <p className="llm-note">Creative AI is running locally{modelLabel ? ` (${modelLabel})` : ''}. No API key, and the download stays cached in this browser.</p>
+        )}
+        {(loading || (mode === 'creative' && progress > 0 && !ready)) && (
+          <div className="llm-progress">
+            <div className="llm-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="Local model download">
+              <span style={{ width: `${progress}%` }} />
+            </div>
+            <p>{progress}% · {progressText || 'Downloading the local model…'}</p>
+          </div>
+        )}
         <div className="chips">
           {chips.map((chip) => (
-            <button key={chip} type="button" onClick={() => ask(chip)}>{chip}</button>
+            <button key={chip} type="button" onClick={() => void ask(chip)} disabled={busy}>{chip}</button>
           ))}
         </div>
-        <div className="drawer-log">
-          {log.length === 0 && <p>Questions stay in the browser. Answers come from Sai’s portfolio, not an outside model.</p>}
+        <div className="drawer-log" ref={logRef} aria-live="polite">
+          {log.length === 0 && (
+            <p className="drawer-intro">Instant Mode answers immediately from Sai’s verified portfolio. Creative AI (Local LLM) runs a small open model in this browser when WebGPU is available — no API key, no server.</p>
+          )}
           {log.map((entry) => (
-            <article key={entry.q + entry.title}>
+            <article key={entry.id}>
               <p className="ask-q">{entry.q}</p>
               <h3>{entry.title}</h3>
-              <p>{entry.body}</p>
+              <p>{entry.body || (entry.title === 'Creative AI' ? 'Writing…' : '')}</p>
             </article>
           ))}
         </div>
         <form
           onSubmit={(event) => {
             event.preventDefault()
-            if (question.trim()) ask(question.trim())
+            void ask(question)
           }}
         >
-          <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask about experience, projects, skills…" aria-label="Your question" />
-          <button className="button lime" type="submit">Ask</button>
+          <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask about Sai…" aria-label="Your question" disabled={busy} />
+          <button className="button lime" type="submit" disabled={busy}>{busy ? 'Writing' : 'Ask'}</button>
         </form>
       </aside>
     </div>
