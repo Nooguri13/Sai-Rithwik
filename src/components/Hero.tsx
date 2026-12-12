@@ -107,7 +107,9 @@ export function Hero() {
       <div className="hero-top">
         <span className="eyebrow">SAI RITHWIK NOOGURI</span>
         <span className="availability">
-          <i /> Open to opportunities
+          <span className="status-pill">
+            <i /> Open to opportunities
+          </span>
           <Clock />
         </span>
       </div>
@@ -162,40 +164,18 @@ export function Hero() {
               dragging={dragging}
             />
           </Suspense>
-          <div className="mode-hud" onPointerDown={(event) => event.stopPropagation()}>
-            <div className="mode-pills" role="group" aria-label="3D scene mode">
-              {sceneModes.map((item) => (
-                <button key={item.id} type="button" aria-pressed={studio.mode === item.id} onClick={() => studio.setMode(item.id)}>
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <label>
-              Speed
-              <input
-                type="range"
-                min="0.4"
-                max="1.8"
-                step="0.1"
-                value={studio.speed}
-                disabled={paused}
-                aria-label="Particle speed"
-                onChange={(event) => studio.setSpeed(Number(event.target.value))}
-              />
-            </label>
-            <label>
-              Density
-              <input
-                type="range"
-                min="0.55"
-                max="1.35"
-                step="0.1"
-                value={studio.density}
-                disabled={paused}
-                aria-label="Particle density"
-                onChange={(event) => studio.setDensity(Number(event.target.value))}
-              />
-            </label>
+          <div className="scene-hud scene-hud-top">
+            <span className="scene-tagline">A LITTLE CURIOSITY. A LOT OF POSSIBILITY.</span>
+            <span className="portrait-badge portrait-badge-bar">{face === 'avatar' ? '3D AVATAR' : 'PORTRAIT'}</span>
+            <button
+              id="motion"
+              type="button"
+              className="motion-toggle"
+              aria-pressed={paused}
+              onClick={toggle}
+            >
+              {paused ? 'Play motion' : 'Pause motion'}
+            </button>
           </div>
           <div className="portrait-stage" ref={stageRef}>
             <div className="portrait-halo" />
@@ -222,7 +202,7 @@ export function Hero() {
                     height={800}
                   />
                 )}
-                <span className="portrait-badge">{face === 'avatar' ? '3D AVATAR' : 'PORTRAIT'}</span>
+                <span className="portrait-badge portrait-badge-card">{face === 'avatar' ? '3D AVATAR' : 'PORTRAIT'}</span>
               </div>
               <p className="portrait-name">
                 SAI RITHWIK <span>HUMAN BEHIND THE AI</span>
@@ -237,7 +217,10 @@ export function Hero() {
               </div>
             </div>
             <div className="float-label label-ai">
-              <span aria-hidden="true">✳</span> AI ENGINEER
+              <span aria-hidden="true">
+                <Icon name="sparkle" />
+              </span>
+              AI ENGINEER
             </div>
             <div className="float-label label-data">
               <span aria-hidden="true">
@@ -246,17 +229,42 @@ export function Hero() {
               DATA <Icon name="arrow-right" /> IMPACT
             </div>
           </div>
-          <div className="scene-hud scene-hud-top">
-            <span>A LITTLE CURIOSITY. A LOT OF POSSIBILITY.</span>
-            <button
-              id="motion"
-              type="button"
-              className="motion-toggle"
-              aria-pressed={paused}
-              onClick={toggle}
-            >
-              {paused ? 'Play motion' : 'Pause motion'}
-            </button>
+          <div className="mode-hud" onPointerDown={(event) => event.stopPropagation()}>
+            <div className="mode-pills" role="group" aria-label="3D scene mode">
+              {sceneModes.map((item) => (
+                <button key={item.id} type="button" aria-pressed={studio.mode === item.id} onClick={() => studio.setMode(item.id)}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <div className="mode-sliders">
+              <label>
+                Speed
+                <input
+                  type="range"
+                  min="0.4"
+                  max="1.8"
+                  step="0.1"
+                  value={studio.speed}
+                  disabled={paused}
+                  aria-label="Particle speed"
+                  onChange={(event) => studio.setSpeed(Number(event.target.value))}
+                />
+              </label>
+              <label>
+                Density
+                <input
+                  type="range"
+                  min="0.55"
+                  max="1.35"
+                  step="0.1"
+                  value={studio.density}
+                  disabled={paused}
+                  aria-label="Particle density"
+                  onChange={(event) => studio.setDensity(Number(event.target.value))}
+                />
+              </label>
+            </div>
           </div>
           <div className="scene-hud scene-hud-bottom">
             <span>
@@ -284,7 +292,9 @@ export function DisciplineStrip() {
   const row = specialties.map((item) => (
     <span className="marquee-item" key={item}>
       {item}
-      <b aria-hidden="true">✳</b>
+      <b aria-hidden="true">
+        <Icon name="sparkle" />
+      </b>
     </span>
   ))
 
@@ -295,7 +305,9 @@ export function DisciplineStrip() {
         {specialties.map((item) => (
           <span className="marquee-item is-clone" key={`${item}-clone`} aria-hidden="true">
             {item}
-            <b>✳</b>
+            <b aria-hidden="true">
+              <Icon name="sparkle" />
+            </b>
           </span>
         ))}
       </div>

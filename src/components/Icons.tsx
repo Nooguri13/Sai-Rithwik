@@ -12,6 +12,7 @@ export type IconName =
   | 'github'
   | 'form'
   | 'copy'
+  | 'sparkle'
 
 const strokeIcons = new Set<IconName>([
   'arrow-up-right',
@@ -22,6 +23,7 @@ const strokeIcons = new Set<IconName>([
   'phone',
   'form',
   'copy',
+  'sparkle',
 ])
 
 export function Icon({ name }: { name: IconName }) {
@@ -55,6 +57,15 @@ function glyph(name: IconName): ReactNode {
       return <path d="M12 5v14M6 13l6 6 6-6" />
     case 'arrow-right':
       return <path d="M5 12h14M13 6l6 6-6 6" />
+    case 'sparkle':
+      return (
+        <>
+          <path d="M12 3.25v17.5" />
+          <path d="M3.25 12h17.5" />
+          <path d="M5.9 5.9l12.2 12.2" />
+          <path d="M18.1 5.9 5.9 18.1" />
+        </>
+      )
     case 'phone':
       return (
         <path d="M22 16.9v2.2a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.6A2 2 0 0 1 4.1 1.9h2.2a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L7.3 9.5a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.8 2.4z" />
