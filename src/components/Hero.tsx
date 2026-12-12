@@ -205,7 +205,7 @@ export function Hero() {
                 <span className="portrait-badge portrait-badge-card">{face === 'avatar' ? '3D AVATAR' : 'PORTRAIT'}</span>
               </div>
               <p className="portrait-name">
-                SAI RITHWIK <span>HUMAN BEHIND THE AI</span>
+                SAI RITHWIK <span>AI & Data Science Engineer</span>
               </p>
               <div className="face-toggle" role="group" aria-label="Hero portrait">
                 <button type="button" aria-pressed={face === 'avatar'} onClick={() => setFace('avatar')}>

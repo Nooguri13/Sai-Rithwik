@@ -440,11 +440,15 @@ html:not(.motion-off) .scene canvas {
 
 .portrait-name span {
   display: block;
-  margin-top: 4px;
+  margin-top: 6px;
+  max-width: 100%;
   font-family: var(--body);
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  color: #a9bd95;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  color: #c6d7b4;
+  white-space: nowrap;
 }
 
 .scene-hud {
@@ -1616,6 +1620,11 @@ footer .icon { width: 15px; height: 15px; }
   }
 
   .portrait-name { font-size: 13px; }
+
+  .portrait-name span {
+    font-size: 11px;
+    letter-spacing: 0.01em;
+  }
 
   .face-toggle {
     position: relative;
