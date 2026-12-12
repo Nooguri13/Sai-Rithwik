@@ -3,6 +3,7 @@ import { useStudio } from '../studio'
 
 const links = [
   { href: '#work', id: 'work', label: 'Work' },
+  { href: '#lab', id: 'lab', label: 'Lab' },
   { href: '#experience', id: 'experience', label: 'Experience' },
   { href: '#about', id: 'about', label: 'About' },
   { href: '#skills', id: 'skills', label: 'Skills' },
@@ -54,7 +55,7 @@ export function Header() {
   }
 
   return (
-    <header>
+    <header className="site-header">
       <a className="brand" href="#home" aria-label="Sai Rithwik home" onClick={close}>
         sai
       </a>

@@ -83,7 +83,7 @@ summary:focus-visible {
   margin-inline: auto;
 }
 
-header {
+.site-header {
   width: 100%;
   height: var(--header);
   padding: 0 max(24px, calc((100% - var(--content)) / 2));
@@ -929,7 +929,7 @@ html.motion-off .marquee-track {
 @media (max-width: 800px) {
   :root { --header: 72px; }
   .hero, .section, .section-inner { width: min(100% - 32px, var(--content)); }
-  header { padding-inline: 16px; }
+  .site-header { padding-inline: 16px; }
   .menu-toggle { display: block; }
   nav {
     display: none;
@@ -1161,6 +1161,75 @@ button.project-link { width: 100%; background: none; border: 0; border-bottom: 1
   .mode-hud { bottom: 8px; width: calc(100% - 16px); }
   .scene-hud-top { font-size: 9px; }
   .ask-fab, .to-top { padding: 10px 12px; }
+}
+.lab-card, .atlas-modal {
+  border: 1px solid #343b32;
+  border-radius: 18px;
+  padding: 18px;
+  background: #151915;
+  margin-bottom: 22px;
+}
+.lab-card header {
+  display: block;
+  height: auto;
+  position: static;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+}
+.lab-card header h3, .atlas-modal h2 { font-family: var(--display); font-weight: 500; margin: 0 0 8px; }
+.lab-card header p { margin: 0; color: var(--muted); }
+.lab-controls, .lab-split { display: grid; gap: 14px; }
+.lab-controls > input,
+.lab .threshold {
+  width: 100%;
+}
+.lab-controls > input {
+  background: #141815;
+  color: var(--ink);
+  border: 1px solid #343b32;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.threshold { display: grid; gap: 6px; color: var(--lime); font-size: 14px; }
+.threshold input { width: min(420px, 100%); accent-color: var(--lime); }
+.matrix caption { caption-side: top; text-align: left; color: var(--muted); font-size: 13px; padding-bottom: 8px; }
+.lab-split { grid-template-columns: 1.4fr 0.8fr; margin-top: 16px; }
+.rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rank-list li, .lab-aside, .matrix { border: 1px solid #343b32; border-radius: 12px; padding: 12px; }
+.rank-top { display: flex; justify-content: space-between; color: var(--lime); }
+.rank-list mark { background: var(--lime); color: #182012; }
+.cite { color: var(--muted); font-size: 13px; }
+.meter { margin: 10px 0; }
+.meter i { display: block; height: 8px; margin-top: 6px; background: var(--lime); border-radius: 99px; }
+.matrix { width: 100%; border-collapse: collapse; }
+.matrix td, .matrix th { border-bottom: 1px solid #343b32; padding: 8px; text-align: left; }
+.atlas-modal {
+  width: min(1100px, 100%);
+  background: #141815;
+  color: var(--ink);
+  margin: 0;
+  max-height: min(88vh, 820px);
+  overflow: auto;
+}
+.atlas-modal header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  height: auto;
+  position: static;
+  padding: 0 0 12px;
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+}
+.atlas-modal header a { color: var(--lime); margin-left: auto; }
+.atlas-modal iframe { width: 100%; height: min(68vh, 640px); border: 0; border-radius: 12px; background: #101211; }
+.lab-aside a, .bars a { display: inline-block; margin-right: 12px; color: var(--lime); }
+@media (max-width: 800px) {
+  .lab-split { grid-template-columns: 1fr; }
 }
 @media print {
   body * { visibility: hidden; }

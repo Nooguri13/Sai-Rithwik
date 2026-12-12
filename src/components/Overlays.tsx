@@ -39,6 +39,7 @@ export function CommandPalette() {
     const list: { id: string; label: string; hint: string; run: () => void }[] = [
       { id: 'home', label: 'Go to home', hint: 'Section', run: jump('#home') },
       { id: 'work', label: 'Go to work', hint: 'Section', run: jump('#work') },
+      { id: 'lab', label: 'Open the ML lab', hint: 'Playground', run: jump('#lab') },
       { id: 'writing', label: 'Go to publications', hint: 'Section', run: jump('#writing') },
       { id: 'honors', label: 'Go to honors', hint: 'Section', run: jump('#honors') },
       { id: 'experience', label: 'Go to experience', hint: 'Section', run: jump('#experience') },

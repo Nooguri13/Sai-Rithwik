@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { atlasUrl } from './Playground'
 import type { Project } from '../content'
 import { categoryOf, credentialCount, impact, projectStack, projects, repositories, workCategories, type WorkCategory } from '../content'
 import { useMotion } from '../motion'
@@ -169,6 +170,8 @@ export function Work() {
   const studio = useStudio()
   const [category, setCategory] = useState<WorkCategory>('All')
   const [query, setQuery] = useState('')
+  const [atlasOpen, setAtlasOpen] = useState(false)
+  const [atlasReady, setAtlasReady] = useState(false)
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return projects.filter((project) => {
@@ -180,6 +183,15 @@ export function Work() {
       return categoryOk && queryOk && skillOk
     })
   }, [category, query, studio.skill])
+  useEffect(() => {
+    if (!atlasOpen) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [atlasOpen])
+
   const visibleRepos = repositories.filter((repo) => {
     const categoryOk = category === 'All' || categoryOf(repo.name) === category
     const blob = `${repo.name} ${repo.blurb} ${repo.tags.join(' ')}`.toLowerCase()
@@ -276,10 +288,29 @@ export function Work() {
               <ExternalLink href={repo.href}>
                 View repository <span aria-hidden="true">↗</span>
               </ExternalLink>
+              {repo.name === 'us-county-atlas' && (
+                <button type="button" className="project-link" onClick={() => { setAtlasReady(false); setAtlasOpen(true) }}>
+                  Launch live 3D atlas preview
+                </button>
+              )}
             </Tilt>
           ))}
         </div>
       </div>
+      {atlasOpen && (
+        <div className="overlay" role="presentation" onClick={() => setAtlasOpen(false)}>
+          <div className="atlas-modal" role="dialog" aria-modal="true" aria-label="US County Atlas preview" onClick={(event) => event.stopPropagation()}>
+            <header>
+              <h2>US County Atlas</h2>
+              <a href={atlasUrl} target="_blank" rel="noopener noreferrer">Open full screen ↗</a>
+              <button type="button" className="icon-btn" onClick={() => setAtlasOpen(false)}>Close</button>
+            </header>
+            {!atlasReady && <p className="cite">Loading the live atlas…</p>}
+            <iframe title="US County Atlas" src={atlasUrl} onLoad={() => setAtlasReady(true)} />
+            <p className="cite">If the host blocks embedding, use Open full screen.</p>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

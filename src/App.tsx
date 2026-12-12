@@ -7,6 +7,7 @@ import { DisciplineStrip, Hero } from './components/Hero'
 import { AskButton, AssistantDrawer, CaseModal, CommandPalette, ResumeModal, TerminalModal, Toasts } from './components/Overlays'
 import { Publications } from './components/Publications'
 import { Skills } from './components/Skills'
+import { Playground } from './components/Playground'
 import { Impact, Work } from './components/Work'
 import { MotionProvider } from './motion'
 import { StudioProvider } from './studio'
@@ -24,6 +25,7 @@ export function App() {
           <Hero />
           <DisciplineStrip />
           <Work />
+          <Playground />
           <Publications />
           <Impact />
           <Experience />

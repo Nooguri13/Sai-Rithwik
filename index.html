@@ -18,16 +18,19 @@
       property="og:description"
       content="AI engineering. Data science. Real-world impact. Explore the work of Sai Rithwik Nooguri."
     />
-    <meta property="og:image" content="https://www.sairithwik.com/og.jpg" />
+    <meta property="og:image" content="https://www.sairithwik.com/og-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sai Rithwik Nooguri, AI Engineer and Data Scientist" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Sai Rithwik · Intelligence, made useful." />
     <meta
       name="twitter:description"
       content="AI engineering. Data science. Real-world impact. Explore the work of Sai Rithwik Nooguri."
     />
-    <meta name="twitter:image" content="https://www.sairithwik.com/og.jpg" />
+    <meta name="twitter:image" content="https://www.sairithwik.com/og-card.png" />
+    <meta name="twitter:image:alt" content="Sai Rithwik Nooguri, AI Engineer and Data Scientist" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -38,20 +41,61 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Sai Rithwik Nooguri",
-        "jobTitle": "AI Engineer & Data Scientist",
-        "email": "mailto:rithwiknuguri13@gmail.com",
-        "telephone": "+1-904-535-9707",
-        "url": "https://www.sairithwik.com/",
-        "image": "https://www.sairithwik.com/sai-portrait.jpg",
-        "alumniOf": {
-          "@type": "CollegeOrUniversity",
-          "name": "University of North Florida"
-        },
-        "sameAs": [
-          "https://github.com/Nooguri13",
-          "https://linkedin.com/in/sai-rithwik-nooguri"
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://www.sairithwik.com/#sai",
+            "name": "Sai Rithwik Nooguri",
+            "jobTitle": "AI Engineer & Data Scientist",
+            "email": "mailto:rithwiknuguri13@gmail.com",
+            "telephone": "+1-904-535-9707",
+            "url": "https://www.sairithwik.com/",
+            "image": "https://www.sairithwik.com/og-card.png",
+            "alumniOf": {
+              "@type": "CollegeOrUniversity",
+              "name": "University of North Florida"
+            },
+            "hasCredential": "Master of Science in Computing and Information Sciences (Data Science), University of North Florida",
+            "sameAs": [
+              "https://github.com/Nooguri13",
+              "https://www.linkedin.com/in/sai-rithwik-nooguri",
+              "https://zenodo.org/records/21197092"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.sairithwik.com/#website",
+            "url": "https://www.sairithwik.com/",
+            "name": "Sai Rithwik Nooguri",
+            "publisher": { "@id": "https://www.sairithwik.com/#sai" }
+          },
+          {
+            "@type": "ScholarlyArticle",
+            "headline": "Adaptive Credit Card Fraud Detection Using Machine Learning and Deep Reinforcement Learning",
+            "author": { "@id": "https://www.sairithwik.com/#sai" },
+            "datePublished": "2025-09-15",
+            "isPartOf": "International Journal of Scientific Research & Engineering Trends",
+            "sameAs": "https://doi.org/10.5281/zenodo.17119185",
+            "url": "https://ijsret.com/2025/09/15/adaptive-credit-card-fraud-detection-using-machine-learning-and-deep-reinforcement-learning_699/"
+          },
+          {
+            "@type": "ScholarlyArticle",
+            "headline": "From Words to Intelligence: A Comprehensive Survey of Large Language Models and Their Transformative Role in Natural Language Processing",
+            "author": { "@id": "https://www.sairithwik.com/#sai" },
+            "datePublished": "2026-04-17",
+            "isPartOf": "International Journal of Scientific Research & Engineering Trends",
+            "sameAs": "https://doi.org/10.5281/zenodo.19630886",
+            "url": "https://ijsret.com/2026/04/17/from-words-to-intelligence-a-comprehensive-survey-of-large-language-models-and-their-transformative-role-in-natural-language-processing/"
+          },
+          {
+            "@type": "Book",
+            "name": "The Practitioner's Book of Advanced AI and Machine Learning Models: From Representation Learning to Foundation Models",
+            "author": { "@id": "https://www.sairithwik.com/#sai" },
+            "datePublished": "2026-07",
+            "isbn": "979-8185815533",
+            "sameAs": "https://doi.org/10.5281/zenodo.21197092",
+            "url": "https://zenodo.org/records/21197092"
+          }
         ]
       }
     </script>
