@@ -55,7 +55,7 @@ export function Header() {
 
   return (
     <header>
-      <a className="brand" href="#home" aria-label="Sai Rithwik home">
+      <a className="brand" href="#home" aria-label="Sai Rithwik home" onClick={close}>
         sai
       </a>
       <nav id="site-nav" className={open ? 'open' : undefined} aria-label="Main navigation">
@@ -81,7 +81,7 @@ export function Header() {
           Resume
         </button>
       </div>
-      <a className="nav-contact" href="#contact">
+      <a className="nav-contact" href="#contact" onClick={close}>
         Let&apos;s talk <span aria-hidden="true">↗</span>
       </a>
       <button
